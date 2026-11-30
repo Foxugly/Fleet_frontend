@@ -120,6 +120,10 @@
     "tab": {
       "apps": "Apps",
       "deps": "Dependencies"
+    },
+    "collect": {
+      "started": "Collection restarted for every source: the dashboard updates within a minute or two.",
+      "partial": "Collection partly restarted: some sources could not be restarted."
     }
   },
   "site": {
