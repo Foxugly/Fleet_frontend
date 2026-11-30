@@ -120,6 +120,10 @@
     "tab": {
       "apps": "Apps",
       "deps": "Dépendances"
+    },
+    "collect": {
+      "started": "Collecte relancée pour toutes les sources : le tableau se met à jour d'ici une à deux minutes.",
+      "partial": "Collecte relancée en partie : certaines sources n'ont pas pu être relancées."
     }
   },
   "site": {

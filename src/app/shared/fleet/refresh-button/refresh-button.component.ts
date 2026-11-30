@@ -16,6 +16,9 @@ import { RefreshService } from '../../../api';
 
 export type RefreshSource = 'health' | 'github' | 'sentry' | 'box' | 'deps';
 
+/** Every collector the server can re-run on demand (the « Actualiser » button queues them all). */
+export const REFRESH_SOURCES: readonly RefreshSource[] = ['health', 'github', 'sentry', 'deps', 'box'];
+
 /** Existing label keys, so the aria label names the source. */
 const SOURCE_LABEL: Record<RefreshSource, string> = {
   health: 'overview.col.health',

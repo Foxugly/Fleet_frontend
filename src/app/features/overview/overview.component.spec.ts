@@ -274,6 +274,57 @@ describe('OverviewComponent', () => {
     http.expectOne(isOverview).flush(overview());
   });
 
+  describe('« Actualiser » also restarts every collection', () => {
+    const isRefresh = (r: { url: string; method: string }) =>
+      r.method === 'POST' && /\/api\/v1\/refresh\/[a-z]+\/$/.test(r.url);
+    const reloadButton = (el: HTMLElement) =>
+      el.querySelector<HTMLButtonElement>('.overview__reload button')!;
+
+    it('queues the five sources, once per cooldown window', async () => {
+      const { http, el } = await loaded();
+      const add = vi.spyOn(TestBed.inject(MessageService), 'add');
+      reloadButton(el).click();
+      http.expectOne(isOverview).flush(overview());
+      const posts = http.match(isRefresh);
+      expect(posts.map((r) => r.request.url.split('/').at(-2)).sort()).toEqual(
+        ['box', 'deps', 'github', 'health', 'sentry'],
+      );
+      posts.forEach((r) => r.flush({ queued: r.request.url.split('/').at(-2) }));
+      expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
+
+      // A second click right away only re-reads the data: the server would dedupe anyway.
+      reloadButton(el).click();
+      http.expectOne(isOverview).flush(overview());
+      expect(http.match(isRefresh).length).toBe(0);
+    });
+
+    it('says so when only some sources could be queued', async () => {
+      const { http, el } = await loaded();
+      const add = vi.spyOn(TestBed.inject(MessageService), 'add');
+      reloadButton(el).click();
+      http.expectOne(isOverview).flush(overview());
+      const [first, ...rest] = http.match(isRefresh);
+      first.flush('boom', { status: 500, statusText: 'Server Error' });
+      rest.forEach((r) => r.flush({ queued: 'x' }));
+      expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'warn' }));
+    });
+
+    it('reports an error and allows a retry when nothing could be queued', async () => {
+      const { http, el } = await loaded();
+      const add = vi.spyOn(TestBed.inject(MessageService), 'add');
+      reloadButton(el).click();
+      http.expectOne(isOverview).flush(overview());
+      http
+        .match(isRefresh)
+        .forEach((r) => r.flush('boom', { status: 503, statusText: 'Unavailable' }));
+      expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error' }));
+
+      reloadButton(el).click();
+      http.expectOne(isOverview).flush(overview());
+      expect(http.match(isRefresh).length).toBe(5);
+    });
+  });
+
   describe('tabs', () => {
     const panel = (el: HTMLElement, key: string) =>
       el.querySelector<HTMLElement>(`.overview__panel[data-panel="${key}"]`)!;

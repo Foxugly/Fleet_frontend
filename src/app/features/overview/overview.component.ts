@@ -19,13 +19,18 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TabsModule } from '@openng/optimus-ui/tabs';
-import { Subject, catchError, map, merge, of, switchMap } from 'rxjs';
+import { MessageService } from '@openng/optimus-ui/api';
+import { Subject, catchError, forkJoin, map, merge, of, switchMap } from 'rxjs';
 
-import { Overview, OverviewService } from '../../api';
+import { Overview, OverviewService, RefreshService } from '../../api';
 import { visibleInterval } from '../../core/polling/visible-interval';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { AgePipe } from '../../shared/fleet/age.pipe';
-import { RefreshButtonComponent } from '../../shared/fleet/refresh-button/refresh-button.component';
+import {
+  REFRESH_COOLDOWN_MS,
+  REFRESH_SOURCES,
+  RefreshButtonComponent,
+} from '../../shared/fleet/refresh-button/refresh-button.component';
 import { OverviewListComponent } from './overview-list.component';
 import {
   Bucket,
@@ -74,6 +79,11 @@ export type OverviewTab = 'apps' | 'deps';
 export class OverviewComponent {
   private readonly api = inject(OverviewService);
   private readonly reload$ = new Subject<void>();
+  private readonly refreshApi = inject(RefreshService);
+  private readonly messages = inject(MessageService);
+  private readonly i18n = inject(TranslocoService);
+  /** When the last « collect everything » was queued; the server dedupes for the same window. */
+  private lastCollect = Number.NEGATIVE_INFINITY;
   /** Rendered once the overview has loaded; it polls on its own and follows the reload button. */
   protected readonly updates = viewChild(SharedUpdatesComponent);
 
@@ -184,8 +194,42 @@ export class OverviewComponent {
     });
   }
 
+  /**
+   * « Actualiser »: re-reads what the server has now, and asks every collector for fresh data
+   * (GitHub, PyPI/npm, Sentry, health, box). The new data shows up through the regular poll once
+   * the collections finish. Within the server's dedupe window only the display is reloaded.
+   */
   protected reload(): void {
     this.reload$.next();
     this.updates()?.reload();
+    this.collectAll();
+  }
+
+  private collectAll(): void {
+    const now = Date.now();
+    if (now - this.lastCollect < REFRESH_COOLDOWN_MS) return;
+    this.lastCollect = now;
+    forkJoin(
+      REFRESH_SOURCES.map((source) =>
+        this.refreshApi.refreshCreate({ source }).pipe(
+          map(() => true),
+          catchError(() => of(false)),
+        ),
+      ),
+    ).subscribe((ok) => {
+      const queued = ok.filter(Boolean).length;
+      if (queued === 0) this.lastCollect = Number.NEGATIVE_INFINITY;
+      this.messages.add({
+        severity: queued === ok.length ? 'success' : queued ? 'warn' : 'error',
+        summary: this.i18n.translate(
+          queued === ok.length
+            ? 'overview.collect.started'
+            : queued
+              ? 'overview.collect.partial'
+              : 'fleet.refresh.error',
+        ),
+        life: queued === ok.length ? 5000 : 8000,
+      });
+    });
   }
 }
