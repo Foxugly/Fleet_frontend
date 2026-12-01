@@ -227,6 +227,28 @@
     "memory": {
       "title": "Mémoire",
       "value": "{{available}} Mo disponibles sur {{total}} Mo"
+    },
+    "restart": {
+      "title": "Services à redémarrer",
+      "none": "Aucun service ne tourne sur une bibliothèque remplacée",
+      "kernel": "Un noyau plus récent attend un redémarrage de la box",
+      "checked": "Relevé {{age}} (needrestart)",
+      "unknown": "Non relevé : le timer root fleet-needrestart n'est pas installé sur la box."
+    },
+    "prompt": {
+      "copy": "Copier le prompt de mise à jour",
+      "copy_aria": "Copier dans le presse-papiers le prompt Claude Code qui applique ces mises à jour apt",
+      "hint": "À coller dans Claude Code : il installe exactement ces paquets, puis propose les redémarrages.",
+      "copied": "Prompt copié dans le presse-papiers",
+      "copy_failed": "Copie impossible : sélectionnez le prompt ci-dessous et copiez-le.",
+      "manual_aria": "Prompt de mise à jour de la box",
+      "unsafe": "Une valeur reçue de la box a une forme inattendue : aucun prompt n'est proposé.",
+      "security": "sécurité",
+      "intro": "Mets à jour les paquets apt de la box de la flotte Foxugly (EC2 eu-west-1, accès SSH décrit dans ~/.claude/CLAUDE.md). Installe uniquement ces {{n}} paquet(s), sécurité d'abord :",
+      "steps": "Attends d'abord la fin de tout déploiement GitHub Actions en cours. Lance `sudo apt-get update`, puis `sudo apt-get install --only-upgrade {{packages}}` : exactement ces paquets, jamais un `apt upgrade` global. Vérifie ensuite les versions installées (`dpkg-query -W`), la présence de `/var/run/reboot-required` et la sortie de `sudo needrestart -b`.",
+      "pending": "Ces services tournaient déjà sur des bibliothèques remplacées avant cette mise à jour : {{services}}.",
+      "restart": "Ne redémarre aucun service ni la box sans mon accord : propose-moi soit le redémarrage des services listés par needrestart (Redis et PostgreSQL ne sont jamais redémarrés automatiquement, OPERATIONS §3.29), soit un redémarrage de la box, avec ta recommandation. Après tout redémarrage, vérifie `/health/` sur chaque site.",
+      "outro": "Termine par un bilan court : paquets mis à jour avec leur version, redémarrage nécessaire ou non, services à redémarrer."
     }
   },
   "fleet": {
@@ -293,7 +315,8 @@
       "none": "Aucune donnée"
     },
     "blocked_updates": "{{n}} mise(s) à jour bloquée(s) : {{package}} {{latest}} ← {{by}} {{version}}",
-    "held_updates": "{{n}} mise(s) à jour gelée(s) par {{file}} ({{range}}) : {{package}} {{latest}}"
+    "held_updates": "{{n}} mise(s) à jour gelée(s) par {{file}} ({{range}}) : {{package}} {{latest}}",
+    "restart_pending": "{{n}} service(s) à redémarrer"
   },
   "updates": {
     "title": "Mises à jour communes ({{n}})",

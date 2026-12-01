@@ -1,12 +1,17 @@
 import {
   Component,
+  ElementRef,
+  Injector,
   OnDestroy,
+  afterNextRender,
   computed,
   inject,
   signal,
+  viewChild,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { MessageService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { PanelModule } from '@openng/optimus-ui/panel';
@@ -21,6 +26,7 @@ import { AgePipe } from '../../shared/fleet/age.pipe';
 import { RefreshButtonComponent } from '../../shared/fleet/refresh-button/refresh-button.component';
 import { BoxData } from '../../shared/fleet/source-data';
 import { StateDotComponent } from '../../shared/fleet/state-dot/state-dot.component';
+import { buildBoxPrompt, isBoxPromptSafe } from './box-prompt';
 
 export const DISK_CRITICAL_PCT = 90;
 
@@ -46,6 +52,10 @@ export const DISK_CRITICAL_PCT = 90;
 export class BoxComponent implements OnDestroy {
   private readonly api = inject(BoxService);
   private readonly visits = inject(LastVisitService);
+  private readonly i18n = inject(TranslocoService);
+  private readonly messages = inject(MessageService);
+  private readonly injector = inject(Injector);
+  private readonly manualBox = viewChild<ElementRef<HTMLTextAreaElement>>('manualBox');
 
   protected readonly box = signal<Box | null>(null);
   protected readonly failed = signal(false);
@@ -60,6 +70,14 @@ export class BoxComponent implements OnDestroy {
     const apt = this.data()?.apt ?? [];
     return [...apt.filter((p) => p.security), ...apt.filter((p) => !p.security)];
   });
+  /** False when a value from the box failed the prompt checks: a notice replaces the button. */
+  protected readonly promptSafe = computed(() => {
+    const d = this.data();
+    return d === null || isBoxPromptSafe(d);
+  });
+  /** The prompt shown inline after a failed copy (no clipboard outside a secure context). */
+  protected readonly manualPrompt = signal<string | null>(null);
+
   protected readonly diskCritical = computed(
     () => (this.data()?.disk.used_pct ?? 0) >= DISK_CRITICAL_PCT,
   );
@@ -70,6 +88,25 @@ export class BoxComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     if (this.loadedData) this.visits.markVisited('box');
+  }
+
+  /** Copies the Claude Code prompt that applies exactly the listed apt upgrades. */
+  protected copyPrompt(): void {
+    const d = this.data();
+    const text = d ? buildBoxPrompt(d, (key, params) => this.i18n.translate(key, params as Record<string, unknown>)) : null;
+    if (text === null) return; // nothing to upgrade or unsafe data: the template renders no button then
+    const write = navigator.clipboard?.writeText(text) ?? Promise.reject(new Error('no clipboard'));
+    write.then(
+      () => {
+        this.manualPrompt.set(null);
+        this.messages.add({ severity: 'success', summary: this.i18n.translate('box.prompt.copied'), life: 4000 });
+      },
+      () => {
+        this.manualPrompt.set(text);
+        afterNextRender({ write: () => this.manualBox()?.nativeElement.focus() }, { injector: this.injector });
+        this.messages.add({ severity: 'error', summary: this.i18n.translate('box.prompt.copy_failed'), life: 6000 });
+      },
+    );
   }
 
   protected reload(): void {

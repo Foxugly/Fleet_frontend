@@ -227,6 +227,28 @@
     "memory": {
       "title": "Memory",
       "value": "{{available}} MB available of {{total}} MB"
+    },
+    "restart": {
+      "title": "Services to restart",
+      "none": "No service runs a replaced library",
+      "kernel": "A newer kernel waits for a reboot of the box",
+      "checked": "Checked {{age}} (needrestart)",
+      "unknown": "Not checked: root's fleet-needrestart timer is not installed on the box."
+    },
+    "prompt": {
+      "copy": "Copy the update prompt",
+      "copy_aria": "Copy to the clipboard the Claude Code prompt that applies these apt updates",
+      "hint": "Paste it into Claude Code: it installs exactly these packages, then suggests the restarts.",
+      "copied": "Prompt copied to the clipboard",
+      "copy_failed": "Copy failed: select the prompt below and copy it.",
+      "manual_aria": "Box update prompt",
+      "unsafe": "A value from the box has an unexpected shape: no prompt is offered.",
+      "security": "security",
+      "intro": "Update the apt packages of the Foxugly fleet box (EC2 eu-west-1, SSH access described in ~/.claude/CLAUDE.md). Install only these {{n}} package(s), security first:",
+      "steps": "First wait for any running GitHub Actions deploy to finish. Run `sudo apt-get update`, then `sudo apt-get install --only-upgrade {{packages}}`: exactly these packages, never a global `apt upgrade`. Then check the installed versions (`dpkg-query -W`), whether `/var/run/reboot-required` exists and the output of `sudo needrestart -b`.",
+      "pending": "These services were already running replaced libraries before this update: {{services}}.",
+      "restart": "Do not restart any service or the box without my approval: suggest either restarting the services needrestart lists (Redis and PostgreSQL are never restarted automatically, OPERATIONS §3.29) or a reboot of the box, with your recommendation. After any restart, check `/health/` on every site.",
+      "outro": "End with a short summary: packages updated with their version, reboot needed or not, services to restart."
     }
   },
   "fleet": {
@@ -293,7 +315,8 @@
       "none": "No data"
     },
     "blocked_updates": "{{n}} blocked update(s): {{package}} {{latest}} ← {{by}} {{version}}",
-    "held_updates": "{{n}} update(s) held by {{file}} ({{range}}): {{package}} {{latest}}"
+    "held_updates": "{{n}} update(s) held by {{file}} ({{range}}): {{package}} {{latest}}",
+    "restart_pending": "{{n}} service(s) to restart"
   },
   "updates": {
     "title": "Shared updates ({{n}})",
