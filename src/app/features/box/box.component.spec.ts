@@ -204,4 +204,69 @@ describe('BoxComponent', () => {
     harness.fixture.destroy();
     expect(mark).not.toHaveBeenCalled();
   });
+  describe('services to restart (needrestart)', () => {
+    const nr = (services: string[], kernel: 'current' | 'pending' = 'current') => ({
+      needrestart: { services, kernel, checked_at: '2026-11-21T11:40:00Z' },
+    });
+
+    it('lists the services still running replaced libraries, with the check age', async () => {
+      const { el } = await loaded(box(data(nr(['nginx.service', 'postgresql@16-main.service']))));
+      const items = Array.from(el.querySelectorAll('.box__restart .unit-restart'));
+      expect(items.map((i) => i.textContent!.trim())).toEqual(['nginx.service', 'postgresql@16-main.service']);
+      expect(el.querySelector('.box__restart')!.textContent).toContain('il y a 20 min');
+      expect(el.querySelector('.restart-kernel')).toBeNull();
+    });
+
+    it('says when nothing waits for a restart, and flags a pending kernel', async () => {
+      const { el } = await loaded(box(data(nr([], 'pending'))));
+      expect(el.querySelector('.unit-restart')).toBeNull();
+      expect(el.querySelector('.box__restart')!.textContent).toContain('Aucun service');
+      expect(el.querySelector('.restart-kernel')).not.toBeNull();
+    });
+
+    it('says the list is not collected when the root timer is missing', async () => {
+      const { el } = await loaded(box(data()));
+      expect(el.querySelector('.box__restart')!.textContent).toContain('fleet-needrestart');
+    });
+  });
+
+  describe('update prompt', () => {
+    const copyButton = (el: HTMLElement) => el.querySelector<HTMLButtonElement>('.box__copy button');
+
+    it('copies the prompt for exactly the listed packages', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+      const { el, harness } = await loaded(box(data()));
+      copyButton(el)!.click();
+      await settle(harness.fixture);
+      const text = writeText.mock.calls[0][0] as string;
+      expect(text).toContain('`openssl` 3.0.13-0 → 3.0.13-1 (noble-security)');
+      expect(text).toContain('--only-upgrade openssl vim curl');
+      expect(text.indexOf('openssl')).toBeLessThan(text.indexOf('`vim`'));
+      expect(el.querySelector('.box__manual')).toBeNull();
+      vi.unstubAllGlobals();
+    });
+
+    it('shows the prompt inline when the clipboard is unavailable', async () => {
+      vi.stubGlobal('navigator', { ...navigator, clipboard: undefined });
+      const { el, harness } = await loaded(box(data()));
+      copyButton(el)!.click();
+      await settle(harness.fixture);
+      expect(el.querySelector<HTMLTextAreaElement>('.box__manual')!.value).toContain('--only-upgrade');
+      vi.unstubAllGlobals();
+    });
+
+    it('offers no button when there is nothing to upgrade', async () => {
+      const { el } = await loaded(box(data({ apt: [] })));
+      expect(copyButton(el)).toBeNull();
+    });
+
+    it('replaces the button by a notice when a value has an unexpected shape', async () => {
+      const d = data();
+      d.apt[0] = { ...d.apt[0], package: 'vim; reboot' };
+      const { el } = await loaded(box(d));
+      expect(copyButton(el)).toBeNull();
+      expect(el.querySelector('.box__apt')!.textContent).toContain('forme inattendue');
+    });
+  });
 });

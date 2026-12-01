@@ -59,8 +59,53 @@
       }
     </p-panel>
 
+    <p-panel class="box__block box__restart" [header]="'box.restart.title' | transloco">
+      @if (d.needrestart; as nr) {
+        @if (nr.services.length) {
+          <ul class="units">
+            @for (s of nr.services; track s) {
+              <li class="unit-restart">{{ s }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">{{ 'box.restart.none' | transloco }}</p>
+        }
+        @if (nr.kernel === 'pending') {
+          <p class="restart-kernel">{{ 'box.restart.kernel' | transloco }}</p>
+        }
+        <p class="muted">{{ 'box.restart.checked' | transloco: { age: nr.checked_at | age } }}</p>
+      } @else {
+        <p class="muted">{{ 'box.restart.unknown' | transloco }}</p>
+      }
+    </p-panel>
+
     <p-panel class="box__block box__apt" [header]="'box.apt.title' | transloco">
       @if (apt().length) {
+        <div class="box__prompt">
+          @if (promptSafe()) {
+            <p-button
+              class="box__copy"
+              icon="pi pi-copy"
+              size="small"
+              [label]="'box.prompt.copy' | transloco"
+              [ariaLabel]="'box.prompt.copy_aria' | transloco"
+              (onClick)="copyPrompt()"
+            />
+            <span class="muted">{{ 'box.prompt.hint' | transloco }}</span>
+          } @else {
+            <p-message severity="warn" styleClass="box__unsafe">{{ 'box.prompt.unsafe' | transloco }}</p-message>
+          }
+          @if (manualPrompt(); as text) {
+            <textarea
+              #manualBox
+              class="box__manual"
+              readonly
+              rows="12"
+              [value]="text"
+              [attr.aria-label]="'box.prompt.manual_aria' | transloco"
+            ></textarea>
+          }
+        </div>
         <table class="apt-table">
           <thead>
             <tr>

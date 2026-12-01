@@ -121,6 +121,14 @@ export interface AptUpgrade {
   from_version?: string;
 }
 
+/** Written by root's fleet-needrestart timer: services still running replaced libraries. */
+export interface NeedRestart {
+  services: string[];
+  /** `pending`: a newer kernel waits for a reboot. */
+  kernel: 'current' | 'pending' | 'unknown';
+  checked_at: string;
+}
+
 export interface BoxData {
   apt: AptUpgrade[];
   reboot_required: boolean;
@@ -128,4 +136,6 @@ export interface BoxData {
   failed_units: string[];
   disk: { mount: string; used_pct: number };
   memory: { total_mb: number; available_mb: number };
+  /** Null (or absent, older snapshots): the timer is not installed on the box. */
+  needrestart?: NeedRestart | null;
 }

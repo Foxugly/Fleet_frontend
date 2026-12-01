@@ -77,3 +77,29 @@
   font-weight: 600;
   margin: 0.5rem 0 0;
 }
+
+.unit-restart {
+  color: var(--p-orange-500, #f97316);
+  font-weight: 600;
+  padding: 0.2rem 0;
+}
+
+.restart-kernel {
+  color: var(--p-orange-500, #f97316);
+  margin: 0.5rem 0;
+}
+
+.box__prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.box__manual {
+  flex-basis: 100%;
+  width: 100%;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8rem;
+}
