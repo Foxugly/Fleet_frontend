@@ -47,13 +47,14 @@ describe('update-prompt', () => {
   });
 
   describe('buildPrompt', () => {
-    it('a minor group: package, version, targets with their lock, branch and « Ne merge pas »', () => {
+    it('a minor group: package, version, targets with their lock, branch and merge-when-green', () => {
       const p = buildPrompt(group(), t);
       expect(p).toContain('Mets à jour `django` vers `6.1.2` (python)');
       expect(p).toContain('`Foxugly/billing_server` (`requirements.txt`)');
       expect(p).toContain('`Foxugly/Poker_server` (`requirements.txt`)');
       expect(p).toContain('`deps/django-6.1.2`');
-      expect(p).toContain('Ne merge pas');
+      expect(p).toContain('fusionne-la sans demander');
+      expect(p).not.toContain('Ne merge pas');
       expect(p).not.toContain('Montée majeure');
       expect(p).not.toContain('Nouvelle tentative');
     });
