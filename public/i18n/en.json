@@ -478,6 +478,16 @@
         "archive": "Archiving",
         "restore": "Restoring"
       }
+    },
+    "choices": {
+      "repos_hint": "Pick among the repositories the « fleet-read » GitHub token can read: a repository missing from the list is not covered by that token.",
+      "sentry_hint": "Pick among the projects of the Sentry organisation.",
+      "locks_hint": "Pick among the files found on the default branch of the selected repositories.",
+      "unavailable": "List unavailable (source unreachable or not configured): free entry.",
+      "not_in_source": "(not in the source)",
+      "filter": "Filter",
+      "empty": "No value available",
+      "empty_filter": "No results"
     }
   }
 }

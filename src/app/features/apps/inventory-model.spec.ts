@@ -1,6 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
 
-import { AppFields, changedFields, emptyApp, formatValue, validateApp, writeFailure } from './inventory-model';
+import {
+  AppFields,
+  changedFields,
+  choiceOptions,
+  emptyApp,
+  formatValue,
+  validateApp,
+  writeFailure,
+} from './inventory-model';
 
 const valid = (extra: Partial<AppFields> = {}): AppFields => ({
   ...emptyApp(),
@@ -101,5 +109,19 @@ describe('changedFields / formatValue', () => {
     expect(formatValue(true)).toEqual({ key: 'apps.history.yes' });
     expect(formatValue(undefined)).toEqual({ key: 'apps.history.none' });
     expect(formatValue('/health/')).toEqual({ text: '/health/' });
+  });
+});
+
+describe('choiceOptions', () => {
+  it('lists the source, then the current values it lacks, marked', () => {
+    expect(choiceOptions(['a', 'b'], ['b', 'z', 'z'], '(gone)')).toEqual([
+      { label: 'a', value: 'a', missing: false },
+      { label: 'b', value: 'b', missing: false },
+      { label: 'z (gone)', value: 'z', missing: true },
+    ]);
+  });
+
+  it('marks nothing while the source is not read', () => {
+    expect(choiceOptions(null, ['x'], '(gone)')).toEqual([{ label: 'x', value: 'x', missing: false }]);
   });
 });

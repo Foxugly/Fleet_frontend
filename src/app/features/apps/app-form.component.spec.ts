@@ -7,7 +7,8 @@ import { MessageService } from '@openng/optimus-ui/api';
 
 import { authTestProviders } from '../auth/auth-test-setup.testing';
 import { AppFormComponent } from './app-form.component';
-import { appOut, isApp } from './apps-test-data.testing';
+import { AppChoices, UnavailableEnum } from '../../api';
+import { appChoices, appOut, isApp, isChoices } from './apps-test-data.testing';
 
 @Component({ template: '' })
 class Stub {}
@@ -41,19 +42,62 @@ async function setup(url: string) {
   };
 }
 
-async function edit(slug = 'poker') {
+/** Answer the pending choices call: the given choices, or a failure (null). */
+function flushChoices(
+  http: HttpTestingController,
+  choices: AppChoices | null = appChoices(),
+) {
+  const req = http.expectOne(isChoices);
+  if (choices) req.flush(choices);
+  else req.flush({ detail: 'down' }, { status: 502, statusText: 'Bad Gateway' });
+  return req;
+}
+
+async function edit(slug = 'poker', choices: AppChoices | null = appChoices()) {
   const s = await setup(`/apps/${slug}/edit`);
   s.http.expectOne(isApp(slug)).flush(appOut(slug));
   await s.settle();
-  return s;
+  const choicesReq = flushChoices(s.http, choices);
+  await s.settle();
+  return { ...s, choicesReq };
 }
+
+/** The repos the choices call asked for (the client percent-encodes the slash). */
+const askedRepos = (req: { request: { params: { getAll(k: string): string[] | null } } }) =>
+  (req.request.params.getAll('repos') ?? []).map(decodeURIComponent);
+
+/** jsdom has no matchMedia; the multiselect's overlay reads it when it opens. */
+function stubMatchMedia(): void {
+  const view = document.defaultView! as unknown as Record<string, unknown>;
+  if (typeof view['matchMedia'] === 'function') return;
+  onTestFinished(() => {
+    delete view['matchMedia'];
+  });
+  Object.defineProperty(view, 'matchMedia', {
+    configurable: true,
+    value: (media: string) => ({
+      matches: false,
+      media,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    }),
+  });
+}
+
+/** Edit with every source unavailable: all list fields are free entry. */
+const editFree = (slug = 'poker') => edit(slug, null);
 
 const field = (el: HTMLElement, name: string) =>
   el.querySelector<HTMLElement>(`[data-field="${name}"]`)!;
 const chips = (el: HTMLElement, name: string) =>
-  Array.from(field(el, name).querySelectorAll('.p-autocomplete-chip-item')).map((c) =>
-    c.textContent!.trim(),
-  );
+  Array.from(
+    field(el, name).querySelectorAll('.p-autocomplete-chip-item, .p-multiselect-chip-item'),
+  ).map((c) => c.textContent!.trim());
+const closedList = (el: HTMLElement, name: string) => field(el, name).querySelector('p-multiselect');
 const codeInput = () => document.body.querySelector<HTMLInputElement>('.totp-dialog__code');
 const dialogOpen = () => !!codeInput();
 
@@ -104,12 +148,130 @@ describe('AppFormComponent', () => {
     it('explains under the repos that the fleet-read token must cover them', async () => {
       const { el } = await edit();
       expect(field(el, 'repos').textContent).toContain(
+        "un dépôt absent de la liste n'est pas couvert par ce token",
+      );
+    });
+
+    it('keeps the fleet-read explanation on free entry', async () => {
+      const { el } = await editFree();
+      expect(field(el, 'repos').textContent).toContain(
         'Le token GitHub « fleet-read » doit couvrir ce dépôt',
       );
     });
 
+    it('offers closed lists for the sourced fields, free entry for vhosts', async () => {
+      const { el, choicesReq } = await edit();
+      expect(askedRepos(choicesReq)).toEqual([
+        'Foxugly/Poker_server',
+        'Foxugly/Poker_frontend',
+      ]);
+      for (const name of ['repos', 'sentry_projects', 'python_locks', 'npm_locks']) {
+        expect(closedList(el, name), name).not.toBeNull();
+        expect(field(el, name).querySelector('p-autocomplete'), name).toBeNull();
+      }
+      expect(closedList(el, 'vhosts')).toBeNull();
+      expect(field(el, 'vhosts').querySelector('p-autocomplete')).not.toBeNull();
+    });
+
+    it('keeps a stored value the source lacks, marked, so it can be removed', async () => {
+      const { el, settle, http } = await edit('poker', appChoices({ repos: ['Foxugly/Poker_server'] }));
+      expect(chips(el, 'repos')).toEqual([
+        'Foxugly/Poker_server',
+        'Foxugly/Poker_frontend (absent de la source)',
+      ]);
+      const remove = field(el, 'repos').querySelectorAll<HTMLElement>(
+        '.p-multiselect-chip-item .p-chip-remove-icon',
+      )[1];
+      remove.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      await settle();
+      expect(chips(el, 'repos')).toEqual(['Foxugly/Poker_server']);
+      // Removing a repo asks the lock files of the remaining ones (debounced).
+      await vi.waitFor(() => {
+        const req = http.expectOne(isChoices);
+        expect(askedRepos(req)).toEqual(['Foxugly/Poker_server']);
+        req.flush(appChoices());
+      });
+    });
+
+    it('picks a value from the closed list', async () => {
+      stubMatchMedia();
+      const { el, settle } = await edit();
+      const box = field(el, 'sentry_projects').querySelector<HTMLElement>('.p-multiselect')!;
+      box.click();
+      await settle();
+      const option = Array.from(
+        document.body.querySelectorAll<HTMLElement>('.p-multiselect-option'),
+      ).find((o) => o.textContent!.includes('other-backend'))!;
+      expect(option).toBeTruthy();
+      option.click();
+      await settle();
+      expect(chips(el, 'sentry_projects')).toEqual(['poker-backend', 'other-backend']);
+    });
+
+    it('falls back to free entry, with a hint, for a source listed as unavailable', async () => {
+      const { el } = await edit('poker', appChoices({ sentry_projects: [], unavailable: [UnavailableEnum.SentryProjects] }));
+      expect(closedList(el, 'sentry_projects')).toBeNull();
+      expect(field(el, 'sentry_projects').querySelector('p-autocomplete')).not.toBeNull();
+      expect(field(el, 'sentry_projects').textContent).toContain('Liste indisponible');
+      expect(closedList(el, 'repos')).not.toBeNull();
+      expect(field(el, 'repos').textContent).not.toContain('Liste indisponible');
+    });
+
+    it('falls back to free entry everywhere when the choices call fails', async () => {
+      const { el } = await editFree();
+      for (const name of ['repos', 'sentry_projects', 'python_locks', 'npm_locks']) {
+        expect(closedList(el, name), name).toBeNull();
+        expect(field(el, name).textContent, name).toContain('Liste indisponible');
+      }
+      expect(field(el, 'vhosts').textContent).not.toContain('Liste indisponible');
+    });
+
+    it('asks the lock files again, debounced, when the repos change', async () => {
+      const { el, settle, http } = await edit(
+        'poker',
+        appChoices({ repos: [], unavailable: [UnavailableEnum.Repos] }),
+      );
+      await typeChip(el, 'repos', 'Foxugly/Other', settle);
+      http.expectNone(isChoices);
+      await vi.waitFor(() => {
+        const req = http.expectOne(isChoices);
+        expect(askedRepos(req)).toEqual([
+          'Foxugly/Poker_server',
+          'Foxugly/Poker_frontend',
+          'Foxugly/Other',
+        ]);
+        req.flush(
+          appChoices({
+            repos: [],
+            unavailable: [UnavailableEnum.Repos],
+            python_locks: ['Foxugly/Other:requirements.txt', 'Foxugly/Poker_server:requirements.txt'],
+          }),
+        );
+      });
+      await settle();
+      stubMatchMedia();
+      const box = field(el, 'python_locks').querySelector<HTMLElement>('.p-multiselect')!;
+      box.click();
+      await settle();
+      const labels = Array.from(document.body.querySelectorAll('.p-multiselect-option')).map((o) =>
+        o.textContent!.trim(),
+      );
+      expect(labels).toContain('Foxugly/Other:requirements.txt');
+    });
+
+    it('ties the closed list input to its label and hint', async () => {
+      const { el } = await edit();
+      const input = field(el, 'repos').querySelector<HTMLInputElement>('input#app-form-repos')!;
+      expect(input).not.toBeNull();
+      expect(input.getAttribute('aria-label')).toBeNull();
+      expect(field(el, 'repos').querySelector('label')!.getAttribute('for')).toBe('app-form-repos');
+      const ids = input.getAttribute('aria-describedby')!.split(' ');
+      expect(ids).toContain('app-form-repos-hint');
+      expect(el.querySelector('#app-form-repos-hint')!.textContent).toContain('fleet-read');
+    });
+
     it('flags, client-side, a lock whose repo is not listed and does not open the code dialog', async () => {
-      const { el, settle, http } = await edit();
+      const { el, settle, http } = await editFree();
       await typeChip(el, 'python_locks', 'Foxugly/Other:requirements.txt', settle);
       expect(chips(el, 'python_locks')).toContain('Foxugly/Other:requirements.txt');
       expect(field(el, 'python_locks').textContent).toContain('Foxugly/Other');
@@ -214,7 +376,7 @@ describe('AppFormComponent', () => {
     });
 
     it('ties each list input to its hint and errors, without a redundant aria-label', async () => {
-      const { el, settle } = await edit();
+      const { el, settle } = await editFree();
       await typeChip(el, 'python_locks', 'Foxugly/Other:requirements.txt', settle);
       const input = field(el, 'python_locks').querySelector<HTMLInputElement>('input')!;
       expect(input.id).toBe('app-form-python_locks');
@@ -253,8 +415,17 @@ describe('AppFormComponent', () => {
   });
 
   describe('create', () => {
+    it('reads the choices without repos (no lock lookup)', async () => {
+      const { http, settle } = await setup('/apps/new');
+      await settle();
+      const req = flushChoices(http);
+      expect(req.request.params.has('repos')).toBe(false);
+    });
+
     it('the slug is editable and the POST carries it with the code', async () => {
       const { el, settle, http } = await setup('/apps/new');
+      await settle();
+      flushChoices(http, null);
       await settle();
       const slug = field(el, 'slug').querySelector<HTMLInputElement>('input')!;
       expect(slug.readOnly).toBe(false);

@@ -81,22 +81,55 @@
       @for (f of listFields; track f.key) {
         <div class="meta-item meta-item--full" [attr.data-field]="f.key">
           <label class="meta-label" [for]="'app-form-' + f.key">{{ 'apps.field.' + f.key | transloco }}</label>
-          <p-autocomplete
-            [formControlName]="f.key"
-            [inputId]="'app-form-' + f.key"
-            [multiple]="true"
-            [typeahead]="false"
-            [addOnBlur]="true"
-            [addOnTab]="false"
-            separator=","
-            [suggestions]="[]"
-            [fluid]="true"
-            [pt]="listInputPt(f.key)"
-            [class.ng-dirty]="invalid(f.key)"
-            [class.ng-invalid]="invalid(f.key)"
-            (keydown.enter)="$event.preventDefault()"
-          />
-          <span class="meta-hint" [id]="'app-form-' + f.key + '-hint'">{{ f.hint | transloco }} {{ 'apps.form.list_hint' | transloco }}</span>
+          @if (closed(f.key)) {
+            <p-multiselect
+              [formControlName]="f.key"
+              [inputId]="'app-form-' + f.key"
+              [options]="optionsOf(f.key)"
+              optionLabel="label"
+              optionValue="value"
+              display="chip"
+              [filter]="true"
+              [filterPlaceHolder]="'apps.choices.filter' | transloco"
+              [ariaFilterLabel]="'apps.choices.filter' | transloco"
+              [emptyMessage]="'apps.choices.empty' | transloco"
+              [emptyFilterMessage]="'apps.choices.empty_filter' | transloco"
+              [showToggleAll]="false"
+              [resetFilterOnHide]="true"
+              [loading]="choicesLoading()"
+              [fluid]="true"
+              [pt]="multiSelectPt(f.key)"
+              [class.ng-dirty]="invalid(f.key)"
+              [class.ng-invalid]="invalid(f.key)"
+            >
+              <ng-template #item let-option>
+                <span [class.app-form__missing]="option.missing">{{ option.label }}</span>
+              </ng-template>
+            </p-multiselect>
+            <span class="meta-hint" [id]="'app-form-' + f.key + '-hint'">{{ f.closedHint! | transloco }}</span>
+          } @else {
+            <p-autocomplete
+              [formControlName]="f.key"
+              [inputId]="'app-form-' + f.key"
+              [multiple]="true"
+              [typeahead]="false"
+              [addOnBlur]="true"
+              [addOnTab]="false"
+              separator=","
+              [suggestions]="[]"
+              [fluid]="true"
+              [pt]="listInputPt(f.key)"
+              [class.ng-dirty]="invalid(f.key)"
+              [class.ng-invalid]="invalid(f.key)"
+              (keydown.enter)="$event.preventDefault()"
+            />
+            <span class="meta-hint" [id]="'app-form-' + f.key + '-hint'"
+              >{{ f.hint | transloco }} {{ 'apps.form.list_hint' | transloco }}
+              @if (sourceUnavailable(f.key)) {
+                <span class="app-form__unavailable">{{ 'apps.choices.unavailable' | transloco }}</span>
+              }
+            </span>
+          }
           <ng-container *ngTemplateOutlet="fieldErrors; context: { $implicit: f.key }" />
         </div>
       }
