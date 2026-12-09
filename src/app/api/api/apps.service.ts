@@ -19,6 +19,8 @@ import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 // @ts-ignore
 import { AppChange } from '../model/app-change';
 // @ts-ignore
+import { AppChoices } from '../model/app-choices';
+// @ts-ignore
 import { AppCreate } from '../model/app-create';
 // @ts-ignore
 import { AppOut } from '../model/app-out';
@@ -35,6 +37,7 @@ import {
     AppsServiceInterface,
     AppsArchiveRequestParams,
     AppsChangesRequestParams,
+    AppsChoicesRequestParams,
     AppsCreateRequestParams,
     AppsRestoreRequestParams,
     AppsRetrieveRequestParams,
@@ -176,6 +179,75 @@ export class AppsService extends BaseService implements AppsServiceInterface {
         return this.httpClient.request<Array<AppChange>>('get', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Values the inventory form offers: the GitHub repos the read token lists, the Sentry organisation\&#39;s projects, and the lock files (&#x60;repo:path&#x60;) of the &#x60;repos&#x60; given. Cached about 10 minutes. A failing or unconfigured source empties its lists and is named in &#x60;unavailable&#x60;. Writes are still validated on their own: a stored value absent from these lists stays valid.
+     * @endpoint get /api/v1/app-choices/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public appsChoices(requestParameters?: AppsChoicesRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<AppChoices>;
+    public appsChoices(requestParameters?: AppsChoicesRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AppChoices>>;
+    public appsChoices(requestParameters?: AppsChoicesRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AppChoices>>;
+    public appsChoices(requestParameters?: AppsChoicesRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const repos = requestParameters?.repos;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'repos',
+            <any>repos,
+            QueryParamStyle.Form,
+            true,
+        );
+
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/app-choices/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<AppChoices>('get', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                params: localVarQueryParameters.toHttpParams(),
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

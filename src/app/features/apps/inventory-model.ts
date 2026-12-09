@@ -18,6 +18,36 @@ export const LIST_MAX = 50;
 export const LIST_FIELDS = ['repos', 'vhosts', 'sentry_projects', 'python_locks', 'npm_locks'] as const;
 export type ListField = (typeof LIST_FIELDS)[number];
 
+/** List fields Fleet can read from a source (GitHub, Sentry): closed lists in the form. */
+export const SOURCED_FIELDS = ['repos', 'sentry_projects', 'python_locks', 'npm_locks'] as const;
+export type SourcedField = (typeof SOURCED_FIELDS)[number];
+
+export interface ChoiceOption {
+  label: string;
+  value: string;
+  /** Stored value the source does not list (kept so it can be seen and removed). */
+  missing: boolean;
+}
+
+/**
+ * Options of a closed list: the source's values, then the current values it lacks
+ * (labelled with `missingSuffix`). `source` null = not read yet: nothing is marked.
+ */
+export function choiceOptions(
+  source: readonly string[] | null,
+  current: readonly string[],
+  missingSuffix: string,
+): ChoiceOption[] {
+  const known = new Set(source ?? []);
+  const out: ChoiceOption[] = (source ?? []).map((v) => ({ label: v, value: v, missing: false }));
+  for (const v of new Set(current)) {
+    if (known.has(v)) continue;
+    const missing = source !== null;
+    out.push({ label: missing ? `${v} ${missingSuffix}` : v, value: v, missing });
+  }
+  return out;
+}
+
 /** The editable fields, in form order. */
 export const FIELD_ORDER = [
   'slug',

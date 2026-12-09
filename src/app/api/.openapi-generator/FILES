@@ -22,6 +22,7 @@ encoder.ts
 git_push.sh
 index.ts
 model/app-change.ts
+model/app-choices.ts
 model/app-create.ts
 model/app-out.ts
 model/app-update.ts
@@ -52,6 +53,7 @@ model/subject.ts
 model/token-refresh-response.ts
 model/token-response.ts
 model/totp-only.ts
+model/unavailable-enum.ts
 model/update-blocked.ts
 model/update-blocker.ts
 model/update-group.ts

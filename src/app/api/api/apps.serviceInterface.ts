@@ -12,6 +12,7 @@ import { HttpHeaders }                                       from '@angular/comm
 import { Observable }                                        from 'rxjs';
 
 import { AppChange } from '../model/models';
+import { AppChoices } from '../model/models';
 import { AppCreate } from '../model/models';
 import { AppOut } from '../model/models';
 import { AppUpdate } from '../model/models';
@@ -28,6 +29,10 @@ export interface AppsArchiveRequestParams {
 
 export interface AppsChangesRequestParams {
     slug: string;
+}
+
+export interface AppsChoicesRequestParams {
+    repos?: Array<string>;
 }
 
 export interface AppsCreateRequestParams {
@@ -68,6 +73,14 @@ export interface AppsServiceInterface {
 * @param requestParameters
      */
     appsChanges(requestParameters: AppsChangesRequestParams, extraHttpRequestParams?: any): Observable<Array<AppChange>>;
+
+    /**
+     * 
+     * Values the inventory form offers: the GitHub repos the read token lists, the Sentry organisation\&#39;s projects, and the lock files (&#x60;repo:path&#x60;) of the &#x60;repos&#x60; given. Cached about 10 minutes. A failing or unconfigured source empties its lists and is named in &#x60;unavailable&#x60;. Writes are still validated on their own: a stored value absent from these lists stays valid.
+     * @endpoint get /api/v1/app-choices/
+* @param requestParameters
+     */
+    appsChoices(requestParameters: AppsChoicesRequestParams, extraHttpRequestParams?: any): Observable<AppChoices>;
 
     /**
      * 

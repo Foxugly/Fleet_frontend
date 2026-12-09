@@ -37,6 +37,36 @@
   }
 }
 
+// Same wrapping for the closed lists' chips.
+:host ::ng-deep .p-multiselect-label {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+:host ::ng-deep .p-multiselect-chip-item {
+  max-width: 100%;
+  min-width: 0;
+
+  .p-chip {
+    max-width: 100%;
+  }
+
+  .p-chip-label {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+.app-form__missing {
+  font-style: italic;
+  color: var(--p-text-muted-color);
+}
+
+.app-form__unavailable {
+  display: block;
+  color: var(--p-orange-600, var(--p-text-muted-color));
+}
+
 .app-form .meta-hint {
   overflow-wrap: anywhere;
 }

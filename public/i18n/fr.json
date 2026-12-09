@@ -478,6 +478,16 @@
         "archive": "Archivage",
         "restore": "Restauration"
       }
+    },
+    "choices": {
+      "repos_hint": "Choisissez parmi les dépôts que le token GitHub « fleet-read » peut lire : un dépôt absent de la liste n'est pas couvert par ce token.",
+      "sentry_hint": "Choisissez parmi les projets de l'organisation Sentry.",
+      "locks_hint": "Choisissez parmi les fichiers trouvés sur la branche par défaut des dépôts sélectionnés.",
+      "unavailable": "Liste indisponible (source injoignable ou non configurée) : saisie libre.",
+      "not_in_source": "(absent de la source)",
+      "filter": "Filtrer",
+      "empty": "Aucune valeur disponible",
+      "empty_filter": "Aucun résultat"
     }
   }
 }
