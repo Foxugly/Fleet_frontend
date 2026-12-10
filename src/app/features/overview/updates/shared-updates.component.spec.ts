@@ -309,6 +309,53 @@ describe('SharedUpdatesComponent', () => {
     expect(line.querySelector('b')).toBeNull();
   });
 
+  it('an uncommented cap: « à décider », not started, the cap named, never « Gelé »', async () => {
+    const cap = {
+      kind: BlockerKindEnum.Cap,
+      package: 'requirements.in',
+      version: '',
+      newer: null,
+      range: '<7',
+      note: '',
+    };
+    const { el } = await mount([
+      group({
+        ecosystem: 'python',
+        package: 'fakepdf',
+        latest: '1.12.0',
+        kind: 'minor',
+        branch: 'deps/fakepdf-1.12.0',
+        progress: ProgressEnum.None,
+        blocked: { issues: [], by: [cap] },
+      }),
+      group({
+        ecosystem: 'python',
+        package: 'zorgpdf',
+        latest: '7.0.0',
+        kind: 'major',
+        branch: 'deps/zorgpdf-7.0.0',
+        progress: ProgressEnum.Waiting,
+        blocked: {
+          issues: [],
+          by: [
+            { kind: BlockerKindEnum.Package, package: 'zorglib', version: '2.1.0', newer: null, range: '<7', note: '' },
+            cap,
+          ],
+        },
+      }),
+    ]);
+    const row = rowOf(el, 'fakepdf');
+    expect(row.querySelector('.shared-updates__decide')!.textContent).toContain('à décider');
+    expect(row.querySelector('.shared-updates__progress')!.textContent).toContain('Pas commencé');
+    const line = row.querySelector('.shared-updates__blocked-auto')!;
+    expect(line.textContent).toContain('Plafonné dans requirements.in (<7) sans justification');
+    expect(row.textContent).not.toContain('Gelé');
+    // Waiting names the package that blocks, never the cap.
+    expect(rowOf(el, 'zorgpdf').querySelector('.shared-updates__progress')!.textContent).toContain(
+      'En attente de zorglib > 2.1.0',
+    );
+  });
+
   it('an issue-based block shows no lock-derived line', async () => {
     const { el } = await mount([
       group({

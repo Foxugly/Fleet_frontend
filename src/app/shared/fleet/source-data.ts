@@ -88,9 +88,10 @@ export interface SentryData {
  * Fleet_server#13): an installed package whose constraint accepts the current version but not
  * the latest. `hold`: the project's requirements.in caps it on purpose; `package` is then the
  * file name, `version` is empty and `note` the requirement's comment (untrusted, plain text).
+ * `cap`: the same bound written without a comment, an update to decide that blocks nothing.
  */
 export interface DepsBlocker {
-  kind?: 'package' | 'hold';
+  kind?: 'package' | 'hold' | 'cap';
   package: string;
   version: string;
   range: string;

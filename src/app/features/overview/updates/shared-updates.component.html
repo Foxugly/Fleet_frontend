@@ -74,7 +74,7 @@
                     [value]="'updates.severity.' + sev | transloco"
                   />
                 }
-                @if (g.kind === 'major') {
+                @if (g.kind === 'major' || row.capped) {
                   <p-tag
                     class="shared-updates__decide"
                     severity="secondary"
@@ -122,6 +122,8 @@
                     @if (b.note) {
                       <span class="shared-updates__hold-note">— {{ b.note }}</span>
                     }
+                  } @else if (b.kind === 'cap') {
+                    {{ 'updates.capped_auto' | transloco: { file: b.package, range: b.range } }}
                   } @else {
                     {{ 'updates.blocked_auto' | transloco: { package: b.package, version: b.version, range: b.range } }}
                   }

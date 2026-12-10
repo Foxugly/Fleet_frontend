@@ -208,6 +208,30 @@ describe('DepsSectionComponent', () => {
     expect(row.querySelector('img')).toBeNull();
   });
 
+  it('tags a capped row « à décider » with its file and range, not as blocked or held', () => {
+    const data: DepsData = {
+      ecosystem: 'python',
+      checked: 3,
+      outdated: [
+        {
+          name: 'fakepdf',
+          current: '6.4.0',
+          latest: '7.0.0',
+          kind: 'major',
+          blocked_by: [{ kind: 'cap', package: 'requirements.in', version: '', range: '<7', newer: null, note: '' }],
+        },
+      ],
+    };
+    const el = render(DepsSectionComponent, { data });
+    const row = el.querySelector('tbody tr')!;
+    expect(row.classList).not.toContain('deps-blocked');
+    expect(row.querySelector('.deps-capped-by')!.textContent).toContain(
+      'à décider : plafonnée par requirements.in (<7) sans justification',
+    );
+    expect(row.querySelector('.deps-held-by')).toBeNull();
+    expect(row.querySelector('.deps-blocked-by')).toBeNull();
+  });
+
   it('says so when everything is up to date', () => {
     const el = render(DepsSectionComponent, { data: { ecosystem: 'python', checked: 10, outdated: [] } });
     expect(el.querySelector('table')).toBeNull();

@@ -2,7 +2,7 @@ import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { TagModule } from '@openng/optimus-ui/tag';
 
-import { DepsData } from '../../../shared/fleet/source-data';
+import { DepsBlocker, DepsData } from '../../../shared/fleet/source-data';
 
 @Component({
   selector: 'app-deps-section',
@@ -34,7 +34,7 @@ import { DepsData } from '../../../shared/fleet/source-data';
         </thead>
         <tbody>
           @for (o of d.outdated; track o.name) {
-            <tr [class.deps-blocked]="o.blocked_by?.length">
+            <tr [class.deps-blocked]="blocks(o.blocked_by)">
               <td>
                 {{ o.name }}
                 @for (b of o.blocked_by ?? []; track b.package + b.version) {
@@ -48,6 +48,13 @@ import { DepsData } from '../../../shared/fleet/source-data';
                     @if (b.note) {
                       <span class="deps-hold-note">{{ b.note }}</span>
                     }
+                  } @else if (b.kind === 'cap') {
+                    <p-tag
+                      class="deps-capped-by"
+                      severity="warn"
+                      icon="pi pi-question-circle"
+                      [value]="'site.deps.capped_by' | transloco: { file: b.package, range: b.range }"
+                    />
                   } @else {
                     <p-tag
                       class="deps-blocked-by"
@@ -84,4 +91,9 @@ import { DepsData } from '../../../shared/fleet/source-data';
 })
 export class DepsSectionComponent {
   readonly data = input.required<DepsData>();
+
+  /** A blocker stops the update; an uncommented cap only asks for a decision. */
+  protected blocks(by: DepsBlocker[] | undefined): boolean {
+    return (by ?? []).some((b) => b.kind !== 'cap');
+  }
 }
