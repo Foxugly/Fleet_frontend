@@ -196,7 +196,8 @@
       "kind": "Kind",
       "blocked_by": "blocked by {{package}}@{{version}} ({{range}})",
       "blocked_newer": "{{package}} {{newer}} lifts it",
-      "held_by": "held by {{file}} ({{range}})"
+      "held_by": "held by {{file}} ({{range}})",
+      "capped_by": "to decide: capped by {{file}} ({{range}}) without a reason"
     },
     "edit": "Edit",
     "archived": "Archived"
@@ -361,6 +362,7 @@
       "severity_unknown": "unknown",
       "steps": "For each repository: read its CLAUDE.md, create the branch `{{branch}}`, update the dependency and regenerate the lock file with the documented command, run the tests and the linter, push and open a PR. Once its CI is green (no job skipped by mistake), merge it without asking; deployment follows automatically. Finish with the list of PRs, the state of their CI and what was merged.",
       "major": "Major upgrade: read the release notes and list the breaking changes before changing anything.",
+      "cap": "`{{file}}` caps `{{package}}` without a comment: lift that cap; if the update must wait, keep it, add a `# hold: <reason>, revisit <date>` comment on its line and open no PR.",
       "angular": "Fleet policy: Angular majors are done together, on Renaud's decision.",
       "failure": "If the update is impossible in a repository: do not open a PR (close it if its CI stays red despite your fixes) and open an issue titled `[fleet] {{package}} {{latest}} blocked` whose body contains the line `Fleet-Update: {{package}} {{latest}}`, one line `Fleet-Blocked-By: <package> <version>` per blocking package, then the reason in plain words. When an update goes through, add `Fixes #<number>` to the PR if a `[fleet]` issue existed.",
       "retry": "New attempt: {{blocker}} {{newer}} is available. The issues {{issues}} describe the previous failure.",
@@ -371,6 +373,7 @@
     "none": "No update concerns several apps for now.",
     "blocked_auto": "Blocked by {{package}} {{version}}, which requires {{range}}",
     "held_auto": "Held on purpose by {{file}} ({{range}})",
+    "capped_auto": "Capped in {{file}} ({{range}}) without a reason",
     "copy_all": "Copy the prompt: all updates",
     "copy_all_aria": "Copy the Claude Code prompt for every unblocked update of every app",
     "copy_all_hint": "All apps, updates with no open PR, blocker or hold.",

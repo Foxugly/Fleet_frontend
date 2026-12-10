@@ -54,8 +54,9 @@ export function isPromptSafe(g: UpdateGroup): boolean {
         g.blocked.by.every(
           (b) =>
             PACKAGE_RE.test(b.package) &&
-            // A hold names a file, not a release: its version is empty.
-            (VERSION_RE.test(b.version) || (b.kind === BlockerKindEnum.Hold && b.version === '')) &&
+            // A hold or a cap names a file, not a release: its version is empty.
+            (VERSION_RE.test(b.version) ||
+              ((b.kind === BlockerKindEnum.Hold || b.kind === BlockerKindEnum.Cap) && b.version === '')) &&
             version(b.newer),
         )))
   );
@@ -110,6 +111,10 @@ export function buildPrompt(g: UpdateGroup, t: Translate): string | null {
     parts.push(t('updates.prompt.intro', { package: pkg, latest: g.latest, ecosystem: g.ecosystem ?? '', targets }));
   }
   parts.push(t('updates.prompt.steps', { branch: g.branch }));
+
+  // An uncommented upper bound: the update means lifting it, or justifying why it stays.
+  const cap = g.blocked?.by.find((b) => b.kind === BlockerKindEnum.Cap);
+  if (cap) parts.push(t('updates.prompt.cap', { package: pkg, file: cap.package }));
 
   if (g.kind === 'major') {
     parts.push(t('updates.prompt.major'));

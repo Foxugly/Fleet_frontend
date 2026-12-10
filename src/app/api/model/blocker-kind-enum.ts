@@ -10,12 +10,14 @@
 
 
 /**
- * * `package` - package * `hold` - hold
+ * * `package` - package * `hold` - hold * `cap` - cap
  */
 export enum BlockerKindEnum {
 
     Package = 'package',
 
-    Hold = 'hold'
+    Hold = 'hold',
+
+    Cap = 'cap'
 }
 

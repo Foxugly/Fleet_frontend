@@ -18,7 +18,7 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { TagModule } from '@openng/optimus-ui/tag';
 import { Subject, catchError, map, merge, of, switchMap, take } from 'rxjs';
 
-import { ProgressEnum, UpdateGroup, UpdatesService } from '../../../api';
+import { BlockerKindEnum, ProgressEnum, UpdateGroup, UpdatesService } from '../../../api';
 import { visibleInterval } from '../../../core/polling/visible-interval';
 import { safeUrl } from '../../site/site-helpers';
 import { OVERVIEW_POLL_MS } from '../overview-model';
@@ -45,6 +45,8 @@ interface Row {
   /** Blockers found in the locks (no [fleet] issue): kind, package, version, range, hold note. */
   autoBlockers: { kind: string; package: string; version: string; range: string; note: string }[];
   severity: string | null;
+  /** A project caps it without a comment (`cap`): an update to decide, not a frozen one. */
+  capped: boolean;
   /** False when an API value failed the prompt checks: a notice replaces the copy button. */
   safe: boolean;
 }
@@ -192,7 +194,7 @@ export class SharedUpdatesComponent {
       g.progress === ProgressEnum.Retry
         ? (by.find((b) => b.newer) ?? null)
         : g.progress === ProgressEnum.Waiting
-          ? (by[0] ?? null)
+          ? (by.find((b) => b.kind !== BlockerKindEnum.Cap) ?? null)
           : null;
     const max = g.security?.max_severity ?? null;
     return {
@@ -207,6 +209,7 @@ export class SharedUpdatesComponent {
               b.range ? [{ kind: b.kind, package: b.package, version: b.version, range: b.range, note: b.note }] : [],
             )
           : [],
+      capped: by.some((b) => b.kind === BlockerKindEnum.Cap),
       severity: g.security ? (max && SEVERITIES.includes(max) ? max : 'unknown') : null,
       safe: isPromptSafe(g),
     };

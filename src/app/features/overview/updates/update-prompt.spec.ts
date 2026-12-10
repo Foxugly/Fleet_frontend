@@ -199,6 +199,25 @@ describe('update-prompt', () => {
         expect(isPromptSafe(group())).toBe(true);
       });
 
+      it('a cap is safe and its prompt says to lift the bound or justify it', () => {
+        const capped = group({
+          ecosystem: 'python',
+          package: 'fakepdf',
+          latest: '7.0.0',
+          kind: 'major',
+          branch: 'deps/fakepdf-7.0.0',
+          blocked: {
+            issues: [],
+            by: [{ kind: BlockerKindEnum.Cap, package: 'requirements.in', version: '', newer: null, range: '<7', note: '' }],
+          },
+        });
+        expect(isPromptSafe(capped)).toBe(true);
+        const prompt = buildPrompt(capped, t)!;
+        expect(prompt).toContain('requirements.in');
+        expect(prompt).toContain('# hold:');
+        expect(buildPrompt(group(), t)).not.toContain('# hold:');
+      });
+
       it('a hold (file name, empty version) is safe; an empty package version is not', () => {
         const held = group({
             ecosystem: 'python',
