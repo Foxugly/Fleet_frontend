@@ -125,6 +125,15 @@ describe('BoxComponent', () => {
     expect(cells[1].classList).not.toContain('apt-nowrap');
   });
 
+  it('never breaks a version inside itself and scrolls the table on a narrow screen', async () => {
+    const { el } = await loaded(box(data()));
+    expect(el.querySelector('.apt-scroll > .apt-table')).not.toBeNull();
+    const cell = el.querySelectorAll('.apt-table tbody tr:first-child td')[1];
+    const versions = Array.from(cell.querySelectorAll('.apt-v')).map((v) => v.textContent?.trim());
+    expect(versions).toEqual(['3.0.13-0', '3.0.13-1']);
+    expect(cell.textContent?.replace(/\s+/g, ' ').trim()).toBe('3.0.13-0 → 3.0.13-1');
+  });
+
   it('hides the reboot block when no reboot is required', async () => {
     const { el } = await loaded(box(data()));
     expect(el.querySelector('.box__reboot')).toBeNull();
