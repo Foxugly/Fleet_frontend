@@ -10,12 +10,12 @@
   <!-- Installable app (PWA, no service worker): docs/superpowers/specs/2026-12-11-pwa-design.md -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/fleet-180-v1.png">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
+  <!-- Status bar = the top bar colour (--chrome-bg), the same in both themes. -->
+  <meta name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Fleet">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <script data-theme-init>
     // Anti-FOUC : pose .dark-mode sur <html> AVANT le bootstrap Angular pour
     // éviter le flash de thème clair au rechargement (standard flotte).

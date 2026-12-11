@@ -74,9 +74,12 @@ describe('index.html head', () => {
     expect(existsSync(join(ROOT, 'public', apple![1]))).toBe(true);
   });
 
-  it('sets a theme color for light and for dark', () => {
-    expect(html()).toMatch(/<meta name="theme-color" media="\(prefers-color-scheme: light\)" content="#[0-9a-f]{6}">/i);
-    expect(html()).toMatch(/<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content="#[0-9a-f]{6}">/i);
+  it('colours the status bar like the top bar, whatever the theme', () => {
+    // The top bar is the dark chrome gradient in both themes (--chrome-bg), and the
+    // in-app theme toggle does not follow the phone's setting: one colour, no media.
+    const metas = html().match(/<meta name="theme-color"[^>]*>/g) ?? [];
+    expect(metas).toEqual(['<meta name="theme-color" content="#0f172a">']);
+    expect((JSON.parse(read('public/manifest.webmanifest')) as Manifest).theme_color).toBe('#0f172a');
   });
 
   it('runs full screen and uses the whole notched screen', () => {
