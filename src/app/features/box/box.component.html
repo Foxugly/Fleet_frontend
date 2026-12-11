@@ -106,6 +106,7 @@
             ></textarea>
           }
         </div>
+        <div class="apt-scroll">
         <table class="apt-table">
           <thead>
             <tr>
@@ -119,7 +120,12 @@
             @for (p of apt(); track p.package) {
               <tr>
                 <td class="apt-nowrap">{{ p.package }}</td>
-                <td>{{ p.from_version ? p.from_version + ' → ' : '' }}{{ p.version }}</td>
+                <td>
+                  @if (p.from_version) {
+                    <span class="apt-v">{{ p.from_version }}</span>&nbsp;→
+                  }
+                  <span class="apt-v">{{ p.version }}</span>
+                </td>
                 <td>{{ p.origin }}</td>
                 <td class="apt-nowrap">
                   @if (p.security) {
@@ -130,6 +136,7 @@
             }
           </tbody>
         </table>
+        </div>
       } @else {
         <p class="muted">{{ 'box.apt.none' | transloco }}</p>
       }

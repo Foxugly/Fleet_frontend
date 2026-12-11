@@ -86,3 +86,12 @@ describe('index.html head', () => {
     expect(html()).toMatch(/<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/);
   });
 });
+
+describe('notched screens (viewport-fit=cover)', () => {
+  it('keeps the shell clear of the notch and the home bar', () => {
+    const shell = read('src/styles/_shell.scss');
+    for (const side of ['left', 'right', 'bottom']) {
+      expect(shell, side).toContain(`env(safe-area-inset-${side})`);
+    }
+  });
+});

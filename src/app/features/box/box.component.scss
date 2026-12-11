@@ -45,6 +45,10 @@
   padding: 0.2rem 0;
 }
 
+.apt-scroll {
+  overflow-x: auto;
+}
+
 .apt-table {
   width: 100%;
   border-collapse: collapse;
@@ -54,10 +58,15 @@
     text-align: left;
     padding: 0.3rem 0.6rem 0.3rem 0;
     border-bottom: 1px solid var(--p-content-border-color, rgba(128, 128, 128, 0.2));
-    overflow-wrap: anywhere;
   }
 
-  // Package name and « Sécurité » tag never break mid-word; the version column wraps instead.
+  // Cells wrap at spaces only (never letter by letter): a version stays whole, « from → »
+  // then « to » on a phone, and the table scrolls inside .apt-scroll when still too wide.
+  .apt-v {
+    white-space: nowrap;
+  }
+
+  // Package name and « Sécurité » tag never break mid-word.
   .apt-nowrap {
     white-space: nowrap;
     overflow-wrap: normal;
@@ -102,4 +111,10 @@
   width: 100%;
   font-family: var(--font-mono, monospace);
   font-size: 0.8rem;
+}
+
+// Optimus panels lay their content out as a grid item (min-width: auto), so a wide
+// table would widen the whole card instead of scrolling inside .apt-scroll.
+:host ::ng-deep .box__apt .p-panel-content-wrapper {
+  min-width: 0;
 }
