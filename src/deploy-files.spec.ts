@@ -164,6 +164,13 @@ describe('nginx vhost fleet.foxugly.com', () => {
     expect(favicon).toContain('add_header Cache-Control "public, max-age=86400";');
     expect(favicon).not.toContain('immutable');
   });
+
+  it('serves the web manifest as application/manifest+json, revalidated, never the SPA fallback', () => {
+    const manifest = locs.get('= /manifest.webmanifest') ?? '';
+    expect(manifest).toContain('default_type application/manifest+json;');
+    expect(manifest).toContain('add_header Cache-Control "no-cache" always;');
+    expect(manifest).toContain('try_files $uri =404;');
+  });
 });
 
 // ---------------------------------------------------------------------------

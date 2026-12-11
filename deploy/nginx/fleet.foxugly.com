@@ -104,6 +104,22 @@ server {
         try_files $uri =404;
     }
 
+    # Web manifest (installable app): its real type (stock mime.types has no
+    # .webmanifest -> octet-stream), revalidated on every load, and a 404 rather than
+    # the SPA fallback if it is ever missing.
+    location = /manifest.webmanifest {
+        add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
+        add_header X-Content-Type-Options    "nosniff" always;
+        add_header X-Frame-Options           "DENY" always;
+        add_header Referrer-Policy           "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy        "geolocation=(), microphone=(), camera=()" always;
+        add_header Cache-Control "no-cache" always;
+        types { }
+        default_type application/manifest+json;
+        etag on;
+        try_files $uri =404;
+    }
+
     # favicon.ico is not content-hashed: one day, never immutable.
     location = /favicon.ico {
         add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;
