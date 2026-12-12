@@ -26,7 +26,9 @@ import { AgePipe } from '../../shared/fleet/age.pipe';
 import { RefreshButtonComponent } from '../../shared/fleet/refresh-button/refresh-button.component';
 import { BoxData } from '../../shared/fleet/source-data';
 import { StateDotComponent } from '../../shared/fleet/state-dot/state-dot.component';
+import { isManualRestart, pendingSummary } from './box-pending';
 import { buildBoxPrompt, isBoxPromptSafe } from './box-prompt';
+import { FabricAgentPanelComponent } from './fabric-agent-panel.component';
 
 export const DISK_CRITICAL_PCT = 90;
 
@@ -44,6 +46,7 @@ export const DISK_CRITICAL_PCT = 90;
     StateDotComponent,
     RefreshButtonComponent,
     AgePipe,
+    FabricAgentPanelComponent,
   ],
   templateUrl: './box.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -56,6 +59,7 @@ export class BoxComponent implements OnDestroy {
   private readonly messages = inject(MessageService);
   private readonly injector = inject(Injector);
   private readonly manualBox = viewChild<ElementRef<HTMLTextAreaElement>>('manualBox');
+  private readonly agentPanel = viewChild(FabricAgentPanelComponent);
 
   protected readonly box = signal<Box | null>(null);
   protected readonly failed = signal(false);
@@ -77,6 +81,13 @@ export class BoxComponent implements OnDestroy {
   });
   /** The prompt shown inline after a failed copy (no clipboard outside a secure context). */
   protected readonly manualPrompt = signal<string | null>(null);
+
+  /** « Mises à jour en attente »: counts of what waits on the box. */
+  protected readonly pending = computed(() => {
+    const d = this.data();
+    return d ? pendingSummary(d) : null;
+  });
+  protected readonly isManual = isManualRestart;
 
   protected readonly diskCritical = computed(
     () => (this.data()?.disk.used_pct ?? 0) >= DISK_CRITICAL_PCT,
@@ -110,6 +121,7 @@ export class BoxComponent implements OnDestroy {
   }
 
   protected reload(): void {
+    this.agentPanel()?.reload();
     this.api.boxRetrieve().subscribe({
       next: (b) => {
         this.box.set(b);

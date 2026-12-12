@@ -13,7 +13,8 @@ one); see foxugly-ops `STANDARD-frontend-layout.md` « Bibliothèque UI ».
 - `src/app/core/`: `auth` (cookie-mode service with mandatory TOTP, interceptor, guards), `i18n` (HTTP loader, switcher), `layout` (topmenu, footer,
   user-menu, main/public layouts), `theme`, `title` (« {page} — Fleet »), `runtime-config.ts`.
 - `src/app/shared/components/`: `auth-card`, `page-header`, `empty-state`.
-- `src/app/features/`: `auth` (login, mfa, shared `auth-flow.ts`: error mapping + `safeReturnUrl`), `overview`, `site` (detail + per-source `sections/`), `box`.
+- `src/app/features/`: `auth` (login, mfa, shared `auth-flow.ts`: error mapping + `safeReturnUrl`), `overview`, `site` (detail + per-source `sections/`), `box` (+ pending-updates card `box-pending.ts`,
+  `fabric-agent-panel`), `apps` (inventory, TOTP step-up `step-up.ts`), `deadlines` (« Échéances », same step-up).
 - `public/i18n/{fr,en}.json`: catalogs; `i18n-parity.spec.ts` keeps their keys identical.
 
 ## Commands (Windows)

@@ -1,0 +1,126 @@
+<app-page-header [title]="'deadlines.title' | transloco" icon="pi-calendar-clock">
+  <div slot="right">
+    <p-button class="deadlines__add" size="small" icon="pi pi-plus" [label]="'deadlines.add' | transloco" (onClick)="add()" />
+  </div>
+</app-page-header>
+
+<p class="deadlines__intro">{{ 'deadlines.intro' | transloco: { days: 60 } }}</p>
+
+@if (failed()) {
+  <p-message severity="error" styleClass="deadlines__error">{{ 'deadlines.load_error' | transloco }}</p-message>
+}
+
+@if (rows(); as list) {
+  @if (list.length) {
+    <ul class="deadlines">
+      @for (d of list; track d.id) {
+        <li class="deadlines__row deadlines__row--{{ d.state }}" [attr.data-state]="d.state">
+          <span class="deadlines__head">
+            <span class="deadlines__label">{{ d.label }}</span>
+            <p-tag
+              class="deadlines__tag"
+              [severity]="severity[d.state]"
+              [value]="
+                d.state === 'past'
+                  ? ('deadlines.past' | transloco: { n: -d.days_left })
+                  : ('deadlines.left' | transloco: { n: d.days_left })
+              "
+            />
+          </span>
+          <span class="deadlines__date">{{ d.due_on }}</span>
+          @if (d.note) {
+            <span class="deadlines__note">{{ d.note }}</span>
+          }
+          <span class="deadlines__actions">
+            <p-button
+              class="deadlines__edit"
+              size="small"
+              severity="secondary"
+              [text]="true"
+              icon="pi pi-pencil"
+              [label]="'deadlines.edit' | transloco"
+              [ariaLabel]="'deadlines.edit_aria' | transloco: { label: d.label }"
+              (onClick)="edit(d)"
+            />
+            <p-button
+              class="deadlines__delete"
+              size="small"
+              severity="danger"
+              [text]="true"
+              icon="pi pi-trash"
+              [label]="'deadlines.delete' | transloco"
+              [ariaLabel]="'deadlines.delete_aria' | transloco: { label: d.label }"
+              (onClick)="remove(d)"
+            />
+          </span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-empty-state icon="pi-calendar" [title]="'deadlines.empty' | transloco" />
+  }
+} @else if (!failed()) {
+  <div aria-busy="true">
+    @for (n of skeletons; track n) {
+      <p-skeleton class="deadlines__skeleton" height="3rem" />
+    }
+  </div>
+}
+
+<p-dialog
+  [header]="(draft()?.id === null ? 'deadlines.add' : 'deadlines.edit') | transloco"
+  [visible]="draft() !== null"
+  (visibleChange)="$event || closeForm()"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '30rem', maxWidth: 'calc(100vw - 2rem)' }"
+>
+  @if (draft(); as d) {
+    <form class="deadlines__form" (submit)="$event.preventDefault(); save()">
+      <label class="meta-label" for="deadline-label">{{ 'deadlines.field.label' | transloco }}</label>
+      <input
+        pInputText
+        id="deadline-label"
+        class="deadlines__input-label"
+        maxlength="120"
+        [value]="d.label"
+        (input)="patch({ label: $any($event.target).value })"
+      />
+      @if (errorsOf('label'); as e) {
+        <small class="deadlines__field-error" role="alert">{{ e }}</small>
+      }
+      <label class="meta-label" for="deadline-due">{{ 'deadlines.field.due_on' | transloco }}</label>
+      <input
+        pInputText
+        id="deadline-due"
+        class="deadlines__input-due"
+        type="date"
+        [value]="d.due_on"
+        (input)="patch({ due_on: $any($event.target).value })"
+      />
+      @if (errorsOf('due_on'); as e) {
+        <small class="deadlines__field-error" role="alert">{{ e }}</small>
+      }
+      <label class="meta-label" for="deadline-note">{{ 'deadlines.field.note' | transloco }}</label>
+      <textarea
+        pInputText
+        id="deadline-note"
+        class="deadlines__input-note"
+        rows="3"
+        maxlength="300"
+        [value]="d.note"
+        (input)="patch({ note: $any($event.target).value })"
+      ></textarea>
+      @if (errorsOf('note'); as e) {
+        <small class="deadlines__field-error" role="alert">{{ e }}</small>
+      }
+      <div class="deadlines__form-actions">
+        <p-button type="button" severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="closeForm()" />
+        <p-button class="deadlines__save" type="submit" icon="pi pi-check" [label]="'deadlines.save' | transloco" [disabled]="!valid(d)" />
+      </div>
+    </form>
+  }
+</p-dialog>
+
+<app-totp-dialog [(visible)]="stepUp.open" [busy]="stepUp.busy()" [errorKey]="stepUp.errorKey()" [subject]="stepUp.subject()" (confirmed)="stepUp.submit($event)" />

@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { OverviewDeadlines } from './overview-deadlines';
 import { OverviewSite } from './overview-site';
 import { OverviewBox } from './overview-box';
 
@@ -14,6 +15,7 @@ import { OverviewBox } from './overview-box';
 export interface Overview { 
     generated_at: string;
     box: OverviewBox;
+    deadlines: OverviewDeadlines;
     sites: Array<OverviewSite>;
 }
 

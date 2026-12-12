@@ -18,6 +18,26 @@
   <p-message severity="error" styleClass="overview__error">{{ 'overview.error' | transloco }}</p-message>
 }
 
+@if (data()?.deadlines; as dl) {
+  @if (dl.soon || dl.past) {
+    <p-message
+      class="overview__deadlines"
+      [severity]="dl.past ? 'error' : 'warn'"
+      styleClass="overview__deadlines-msg"
+    >
+      <span>
+        @if (dl.past) {
+          {{ 'overview.deadlines.past' | transloco: { n: dl.past } }}
+        }
+        @if (dl.soon) {
+          {{ 'overview.deadlines.soon' | transloco: { n: dl.soon } }}
+        }
+        <a routerLink="/deadlines" class="overview__deadlines-link">{{ 'overview.deadlines.link' | transloco }}</a>
+      </span>
+    </p-message>
+  }
+}
+
 @if (data()) {
   @let s = summary();
   <p-tabs class="overview__tabs" [value]="tab()" (valueChange)="setTab($any($event))">

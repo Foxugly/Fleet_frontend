@@ -42,6 +42,7 @@ const allNone = {
 const overview = (): Overview => ({
   generated_at: '2026-11-21T11:58:00Z',
   box: { box: cell('orange', 2) },
+  deadlines: { soon: 0, past: 0 },
   sites: [
     { slug: 'ghost', deployed: false, cells: allNone },
     {
@@ -262,6 +263,28 @@ describe('OverviewComponent', () => {
     expect(headline(ghost)).toBe('Aucune donnée');
   });
 
+  describe('deadlines banner', () => {
+    it('is hidden while no deadline is close', async () => {
+      const { el } = await loaded();
+      expect(el.querySelector('.overview__deadlines')).toBeNull();
+    });
+
+    it('warns of close deadlines and links the page, red once one passed', async () => {
+      const { http, el, fixture } = await loaded();
+      el.querySelector<HTMLButtonElement>('.overview__reload button')!.click();
+      http.expectOne(isOverview).flush({ ...overview(), deadlines: { soon: 2, past: 1 } });
+      http.match(() => true).filter((r) => !r.cancelled).forEach((r) => r.flush({}));
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const banner = el.querySelector('.overview__deadlines')!;
+      expect(banner.textContent).toContain('1 échéance(s) dépassée(s).');
+      expect(banner.textContent).toContain('2 échéance(s) dans moins de 60 jours.');
+      expect(banner.querySelector('a[href="/deadlines"]')).not.toBeNull();
+      expect(banner.outerHTML).toContain('p-message-error');
+    });
+  });
+
   it('keeps a refresh button per source', async () => {
     const { el } = await loaded();
     expect(el.querySelectorAll('.overview__sources app-refresh-button').length).toBe(5);
@@ -280,14 +303,14 @@ describe('OverviewComponent', () => {
     const reloadButton = (el: HTMLElement) =>
       el.querySelector<HTMLButtonElement>('.overview__reload button')!;
 
-    it('queues the five sources, once per cooldown window', async () => {
+    it('queues the six sources, once per cooldown window', async () => {
       const { http, el } = await loaded();
       const add = vi.spyOn(TestBed.inject(MessageService), 'add');
       reloadButton(el).click();
       http.expectOne(isOverview).flush(overview());
       const posts = http.match(isRefresh);
       expect(posts.map((r) => r.request.url.split('/').at(-2)).sort()).toEqual(
-        ['box', 'deps', 'github', 'health', 'sentry'],
+        ['agent', 'box', 'deps', 'github', 'health', 'sentry'],
       );
       posts.forEach((r) => r.flush({ queued: r.request.url.split('/').at(-2) }));
       expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
@@ -321,7 +344,7 @@ describe('OverviewComponent', () => {
 
       reloadButton(el).click();
       http.expectOne(isOverview).flush(overview());
-      expect(http.match(isRefresh).length).toBe(5);
+      expect(http.match(isRefresh).length).toBe(6);
     });
   });
 

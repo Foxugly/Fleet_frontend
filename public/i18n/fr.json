@@ -17,7 +17,8 @@
       "box": "Box",
       "aria_main": "Navigation principale",
       "aria_mobile": "Navigation mobile",
-      "inventory": "Inventaire"
+      "inventory": "Inventaire",
+      "deadlines": "Échéances"
     },
     "theme": {
       "toggle": "Basculer le thème"
@@ -124,6 +125,11 @@
     "collect": {
       "started": "Collecte relancée pour toutes les sources : le tableau se met à jour d'ici une à deux minutes.",
       "partial": "Collecte relancée en partie : certaines sources n'ont pas pu être relancées."
+    },
+    "deadlines": {
+      "past": "{{n}} échéance(s) dépassée(s).",
+      "soon": "{{n}} échéance(s) dans moins de 60 jours.",
+      "link": "Voir les échéances"
     }
   },
   "site": {
@@ -234,7 +240,9 @@
       "none": "Aucun service ne tourne sur une bibliothèque remplacée",
       "kernel": "Un noyau plus récent attend un redémarrage de la box",
       "checked": "Relevé {{age}} (needrestart)",
-      "unknown": "Non relevé : le timer root fleet-needrestart n'est pas installé sur la box."
+      "unknown": "Non relevé : le timer root fleet-needrestart n'est pas installé sur la box.",
+      "manual": "jamais redémarré automatiquement",
+      "manual_hint": "needrestart ne redémarre jamais Redis ni PostgreSQL (OPERATIONS §3.29) : à redémarrer à la main dans un créneau calme, puis vérifier /health/ de chaque site."
     },
     "prompt": {
       "copy": "Copier le prompt de mise à jour",
@@ -250,6 +258,23 @@
       "pending": "Ces services tournaient déjà sur des bibliothèques remplacées avant cette mise à jour : {{services}}.",
       "restart": "Ne redémarre aucun service ni la box sans mon accord : propose-moi soit le redémarrage des services listés par needrestart (Redis et PostgreSQL ne sont jamais redémarrés automatiquement, OPERATIONS §3.29), soit un redémarrage de la box, avec ta recommandation. Après tout redémarrage, vérifie `/health/` sur chaque site.",
       "outro": "Termine par un bilan court : paquets mis à jour avec leur version, redémarrage nécessaire ou non, services à redémarrer."
+    },
+    "pending": {
+      "title": "Mises à jour en attente",
+      "clear": "Rien en attente sur la box.",
+      "security": "Mises à jour de sécurité",
+      "other": "Autres mises à jour",
+      "reboot": "Redémarrage nécessaire",
+      "yes": "Oui",
+      "no": "Non",
+      "reboot_pkgs": "({{n}} paquet(s))",
+      "kernel": "Noyau",
+      "kernel_current": "À jour",
+      "kernel_pending": "Plus récent installé, attend un redémarrage",
+      "kernel_unknown": "Inconnu",
+      "restart": "Services à redémarrer",
+      "restart_unknown": "Inconnu (timer fleet-needrestart absent)",
+      "manual": "Jamais redémarrés automatiquement (OPERATIONS §3.29) : {{services}}"
     }
   },
   "fleet": {
@@ -317,7 +342,10 @@
     },
     "blocked_updates": "{{n}} mise(s) à jour bloquée(s) : {{package}} {{latest}} ← {{by}} {{version}}",
     "held_updates": "{{n}} mise(s) à jour gelée(s) par {{file}} ({{range}}) : {{package}} {{latest}}",
-    "restart_pending": "{{n}} service(s) à redémarrer"
+    "restart_pending": "{{n}} service(s) à redémarrer",
+    "agent_outdated": "{{n}} agent(s) en retard",
+    "agent_unverified": "{{n}} agent(s) non vérifiable(s)",
+    "agent_none": "Aucun agent"
   },
   "updates": {
     "title": "Mises à jour communes ({{n}})",
@@ -491,6 +519,51 @@
       "filter": "Filtrer",
       "empty": "Aucune valeur disponible",
       "empty_filter": "Aucun résultat"
+    }
+  },
+  "agent": {
+    "title": "Agent Fabric (PC)",
+    "error": "Impossible de charger l'état de l'agent Fabric.",
+    "online": "En ligne",
+    "offline": "Hors ligne",
+    "fresh": {
+      "current": "À jour",
+      "outdated": "En retard",
+      "unknown": "Inconnu"
+    },
+    "no_version": "version inconnue",
+    "reason": {
+      "version": "Version du paquet différente de main",
+      "behind": "Commit en retard sur main",
+      "unparsable": "Version illisible",
+      "no_commit": "Aucun commit annoncé (agent antérieur à cette vérification)",
+      "unknown_commit": "Commit absent de GitHub (non poussé ?)"
+    },
+    "seen": "Dernière activité {{age}}",
+    "none": "Aucun agent enregistré dans Fabric.",
+    "expected": "Attendu : {{version}}, contenant {{commits}}",
+    "how": "Mettre à jour : git pull dans le checkout Fabric du PC, puis redémarrer la tâche planifiée « Fabric agent »."
+  },
+  "deadlines": {
+    "title": "Échéances",
+    "intro": "Expirations de jetons et de secrets, renouvellements. En surbrillance à moins de {{days}} jours, en rouge une fois dépassées. Chaque modification demande le code TOTP.",
+    "add": "Ajouter une échéance",
+    "add_aria": "Ajouter l'échéance « {{label}} »",
+    "edit": "Modifier",
+    "edit_aria": "Modifier l'échéance « {{label}} »",
+    "delete": "Supprimer",
+    "delete_aria": "Supprimer l'échéance « {{label}} »",
+    "left": "dans {{n}} j",
+    "past": "dépassée de {{n}} j",
+    "load_error": "Impossible de charger les échéances. Réessayez dans un instant.",
+    "empty": "Aucune échéance",
+    "saved": "Échéance enregistrée",
+    "deleted": "Échéance supprimée",
+    "save": "Enregistrer",
+    "field": {
+      "label": "Libellé",
+      "due_on": "Date",
+      "note": "Note"
     }
   }
 }

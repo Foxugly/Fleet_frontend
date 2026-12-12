@@ -9,6 +9,10 @@ api/auth.service.ts
 api/auth.serviceInterface.ts
 api/box.service.ts
 api/box.serviceInterface.ts
+api/deadlines.service.ts
+api/deadlines.serviceInterface.ts
+api/fabric-agent.service.ts
+api/fabric-agent.serviceInterface.ts
 api/overview.service.ts
 api/overview.serviceInterface.ts
 api/refresh.service.ts
@@ -29,6 +33,10 @@ model/app-update.ts
 model/blocker-kind-enum.ts
 model/box.ts
 model/cell.ts
+model/deadline-state-enum.ts
+model/deadline-write.ts
+model/deadline.ts
+model/fabric-agent.ts
 model/login-response.ts
 model/login.ts
 model/me-response.ts
@@ -38,6 +46,7 @@ model/mfa-token.ts
 model/model-error.ts
 model/models.ts
 model/overview-box.ts
+model/overview-deadlines.ts
 model/overview-site.ts
 model/overview.ts
 model/progress-enum.ts
