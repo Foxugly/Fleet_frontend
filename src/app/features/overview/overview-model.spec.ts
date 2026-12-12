@@ -1,4 +1,4 @@
-import { Cell, Overview, OverviewSite } from '../../api';
+import { BackupStateEnum, Cell, Overview, OverviewSite } from '../../api';
 import {
   BOX_KEY,
   NO_FILTER,
@@ -29,6 +29,7 @@ const overview = (box: string, sites: OverviewSite[]): Overview => ({
   generated_at: '2026-11-21T11:58:00Z',
   box: { box: cell(box) },
   deadlines: { soon: 0, past: 0 },
+  backups: { state: BackupStateEnum.Ok },
   sites,
 });
 

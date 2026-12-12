@@ -7,11 +7,13 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { Backups } from './backups';
 import { Cell } from './cell';
 
 
 export interface Box { 
     cell: Cell;
+    backups: Backups;
     data: any | null;
     collected_at: string | null;
     ok: boolean | null;

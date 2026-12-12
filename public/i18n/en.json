@@ -130,6 +130,11 @@
       "past": "{{n}} deadline(s) passed.",
       "soon": "{{n}} deadline(s) within 60 days.",
       "link": "See the deadlines"
+    },
+    "backups": {
+      "bad": "Backups failing.",
+      "warn": "Backups to check (unknown state or late check).",
+      "link": "See the box"
     }
   },
   "site": {
@@ -275,6 +280,43 @@
       "restart": "Services to restart",
       "restart_unknown": "Unknown (fleet-needrestart timer missing)",
       "manual": "Never restarted automatically (OPERATIONS §3.29): {{services}}"
+    },
+    "backups": {
+      "title": "Backups",
+      "state": {
+        "ok": "OK",
+        "warn": "To check",
+        "bad": "Failing"
+      },
+      "db": {
+        "title": "Database dumps (S3, every Sunday)",
+        "last_run": "Last run",
+        "result": "Result",
+        "reason": {
+          "ok": "Last dump succeeded.",
+          "unknown": "Unknown: no result written on the box yet.",
+          "failed": "The last dump failed ({{result}}).",
+          "old": "No dump for more than 8 days."
+        }
+      },
+      "snapshots": {
+        "title": "Disk snapshots (DLM)",
+        "policy": "Policy",
+        "latest": "Latest snapshot",
+        "count": "Number of snapshots",
+        "checked": "Checked",
+        "none": "None",
+        "reason": {
+          "ok": "Policy enabled, latest snapshot recent.",
+          "unknown": "Unknown: no check written on the box yet.",
+          "error": "Check failed: {{error}}",
+          "policy": "Policy in error ({{policy}}).",
+          "no_snapshot": "No automatic snapshot.",
+          "snapshot_error": "The latest snapshot failed.",
+          "old": "No snapshot for more than 8 days.",
+          "stalled": "No news for 2 days."
+        }
+      }
     }
   },
   "fleet": {

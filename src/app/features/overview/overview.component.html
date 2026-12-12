@@ -38,6 +38,21 @@
   }
 }
 
+@if (data()?.backups; as bk) {
+  @if (bk.state !== 'ok') {
+    <p-message
+      class="overview__backups"
+      [severity]="bk.state === 'bad' ? 'error' : 'warn'"
+      styleClass="overview__deadlines-msg"
+    >
+      <span>
+        {{ 'overview.backups.' + bk.state | transloco }}
+        <a routerLink="/box" class="overview__deadlines-link">{{ 'overview.backups.link' | transloco }}</a>
+      </span>
+    </p-message>
+  }
+}
+
 @if (data()) {
   @let s = summary();
   <p-tabs class="overview__tabs" [value]="tab()" (valueChange)="setTab($any($event))">

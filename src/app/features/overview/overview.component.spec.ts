@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MessageService } from '@openng/optimus-ui/api';
 
-import { Cell, Overview } from '../../api';
+import { BackupStateEnum, Cell, Overview } from '../../api';
 import { Clock } from '../../shared/fleet/clock';
 import { authTestProviders } from '../auth/auth-test-setup.testing';
 import { OverviewComponent } from './overview.component';
@@ -43,6 +43,7 @@ const overview = (): Overview => ({
   generated_at: '2026-11-21T11:58:00Z',
   box: { box: cell('orange', 2) },
   deadlines: { soon: 0, past: 0 },
+  backups: { state: BackupStateEnum.Ok },
   sites: [
     { slug: 'ghost', deployed: false, cells: allNone },
     {
@@ -282,6 +283,37 @@ describe('OverviewComponent', () => {
       expect(banner.textContent).toContain('2 échéance(s) dans moins de 60 jours.');
       expect(banner.querySelector('a[href="/deadlines"]')).not.toBeNull();
       expect(banner.outerHTML).toContain('p-message-error');
+    });
+  });
+
+  describe('backups banner', () => {
+    async function withBackups(state: Overview['backups']['state']) {
+      const m = await loaded();
+      m.el.querySelector<HTMLButtonElement>('.overview__reload button')!.click();
+      m.http.expectOne(isOverview).flush({ ...overview(), backups: { state } });
+      m.http.match(() => true).filter((r) => !r.cancelled).forEach((r) => r.flush({}));
+      m.fixture.detectChanges();
+      await m.fixture.whenStable();
+      m.fixture.detectChanges();
+      return m.el.querySelector('.overview__backups');
+    }
+
+    it('is hidden while backups are ok', async () => {
+      const { el } = await loaded();
+      expect(el.querySelector('.overview__backups')).toBeNull();
+    });
+
+    it('is red when backups fail, and links the box page', async () => {
+      const banner = (await withBackups(BackupStateEnum.Bad))!;
+      expect(banner.textContent).toContain('Sauvegardes en échec.');
+      expect(banner.querySelector('a[href="/box"]')!.textContent).toContain('Voir la box');
+      expect(banner.outerHTML).toContain('p-message-error');
+    });
+
+    it('warns when the backup state is unknown or late', async () => {
+      const banner = (await withBackups(BackupStateEnum.Warn))!;
+      expect(banner.textContent).toContain('Sauvegardes à vérifier');
+      expect(banner.outerHTML).toContain('p-message-warn');
     });
   });
 
