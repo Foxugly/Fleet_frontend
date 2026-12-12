@@ -17,7 +17,8 @@
       "box": "Box",
       "aria_main": "Main navigation",
       "aria_mobile": "Mobile navigation",
-      "inventory": "Inventory"
+      "inventory": "Inventory",
+      "deadlines": "Deadlines"
     },
     "theme": {
       "toggle": "Toggle theme"
@@ -124,6 +125,11 @@
     "collect": {
       "started": "Collection restarted for every source: the dashboard updates within a minute or two.",
       "partial": "Collection partly restarted: some sources could not be restarted."
+    },
+    "deadlines": {
+      "past": "{{n}} deadline(s) passed.",
+      "soon": "{{n}} deadline(s) within 60 days.",
+      "link": "See the deadlines"
     }
   },
   "site": {
@@ -234,7 +240,9 @@
       "none": "No service runs a replaced library",
       "kernel": "A newer kernel waits for a reboot of the box",
       "checked": "Checked {{age}} (needrestart)",
-      "unknown": "Not checked: root's fleet-needrestart timer is not installed on the box."
+      "unknown": "Not checked: root's fleet-needrestart timer is not installed on the box.",
+      "manual": "never restarted automatically",
+      "manual_hint": "needrestart never restarts Redis or PostgreSQL (OPERATIONS §3.29): restart them by hand in a quiet window, then check /health/ on every site."
     },
     "prompt": {
       "copy": "Copy the update prompt",
@@ -250,6 +258,23 @@
       "pending": "These services were already running replaced libraries before this update: {{services}}.",
       "restart": "Do not restart any service or the box without my approval: suggest either restarting the services needrestart lists (Redis and PostgreSQL are never restarted automatically, OPERATIONS §3.29) or a reboot of the box, with your recommendation. After any restart, check `/health/` on every site.",
       "outro": "End with a short summary: packages updated with their version, reboot needed or not, services to restart."
+    },
+    "pending": {
+      "title": "Pending updates",
+      "clear": "Nothing pending on the box.",
+      "security": "Security updates",
+      "other": "Other updates",
+      "reboot": "Reboot required",
+      "yes": "Yes",
+      "no": "No",
+      "reboot_pkgs": "({{n}} package(s))",
+      "kernel": "Kernel",
+      "kernel_current": "Up to date",
+      "kernel_pending": "Newer one installed, waiting for a reboot",
+      "kernel_unknown": "Unknown",
+      "restart": "Services to restart",
+      "restart_unknown": "Unknown (fleet-needrestart timer missing)",
+      "manual": "Never restarted automatically (OPERATIONS §3.29): {{services}}"
     }
   },
   "fleet": {
@@ -317,7 +342,10 @@
     },
     "blocked_updates": "{{n}} blocked update(s): {{package}} {{latest}} ← {{by}} {{version}}",
     "held_updates": "{{n}} update(s) held by {{file}} ({{range}}): {{package}} {{latest}}",
-    "restart_pending": "{{n}} service(s) to restart"
+    "restart_pending": "{{n}} service(s) to restart",
+    "agent_outdated": "{{n}} agent(s) outdated",
+    "agent_unverified": "{{n}} agent(s) unverifiable",
+    "agent_none": "No agent"
   },
   "updates": {
     "title": "Shared updates ({{n}})",
@@ -491,6 +519,51 @@
       "filter": "Filter",
       "empty": "No value available",
       "empty_filter": "No results"
+    }
+  },
+  "agent": {
+    "title": "Fabric agent (PC)",
+    "error": "Could not load the Fabric agent state.",
+    "online": "Online",
+    "offline": "Offline",
+    "fresh": {
+      "current": "Up to date",
+      "outdated": "Outdated",
+      "unknown": "Unknown"
+    },
+    "no_version": "unknown version",
+    "reason": {
+      "version": "Package version differs from main",
+      "behind": "Commit behind main",
+      "unparsable": "Unreadable version",
+      "no_commit": "No commit announced (agent older than this check)",
+      "unknown_commit": "Commit not on GitHub (not pushed?)"
+    },
+    "seen": "Last activity {{age}}",
+    "none": "No agent registered in Fabric.",
+    "expected": "Expected: {{version}}, containing {{commits}}",
+    "how": "To update: git pull in the PC's Fabric checkout, then restart the « Fabric agent » scheduled task."
+  },
+  "deadlines": {
+    "title": "Deadlines",
+    "intro": "Token and secret expiries, renewals. Highlighted under {{days}} days, red once passed. Every change asks for the TOTP code.",
+    "add": "Add a deadline",
+    "add_aria": "Add the deadline « {{label}} »",
+    "edit": "Edit",
+    "edit_aria": "Edit the deadline « {{label}} »",
+    "delete": "Delete",
+    "delete_aria": "Delete the deadline « {{label}} »",
+    "left": "in {{n}} d",
+    "past": "{{n}} d overdue",
+    "load_error": "Could not load the deadlines. Try again in a moment.",
+    "empty": "No deadline",
+    "saved": "Deadline saved",
+    "deleted": "Deadline deleted",
+    "save": "Save",
+    "field": {
+      "label": "Label",
+      "due_on": "Date",
+      "note": "Note"
     }
   }
 }

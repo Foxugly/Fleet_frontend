@@ -14,10 +14,10 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 
 import { RefreshService } from '../../../api';
 
-export type RefreshSource = 'health' | 'github' | 'sentry' | 'box' | 'deps';
+export type RefreshSource = 'health' | 'github' | 'sentry' | 'box' | 'deps' | 'agent';
 
 /** Every collector the server can re-run on demand (the « Actualiser » button queues them all). */
-export const REFRESH_SOURCES: readonly RefreshSource[] = ['health', 'github', 'sentry', 'deps', 'box'];
+export const REFRESH_SOURCES: readonly RefreshSource[] = ['health', 'github', 'sentry', 'deps', 'box', 'agent'];
 
 /** Existing label keys, so the aria label names the source. */
 const SOURCE_LABEL: Record<RefreshSource, string> = {
@@ -26,6 +26,7 @@ const SOURCE_LABEL: Record<RefreshSource, string> = {
   sentry: 'overview.col.sentry',
   deps: 'overview.col.deps',
   box: 'overview.box',
+  agent: 'agent.title',
 };
 
 /** The server dedupes refreshes for 60 s: stay disabled for the same window. */

@@ -34,6 +34,43 @@
   @if (data(); as d) {
     <p class="box__age">{{ 'site.last_good' | transloco: { age: b.collected_at | age } }}</p>
 
+    @let s = pending();
+    @if (s) {
+      <p-panel class="box__block box__pending" [header]="'box.pending.title' | transloco">
+        @if (s.clear) {
+          <p class="muted">{{ 'box.pending.clear' | transloco }}</p>
+        }
+        <dl class="pending">
+          <dt>{{ 'box.pending.security' | transloco }}</dt>
+          <dd class="pending__security" [class.pending--bad]="s.security">{{ s.security }}</dd>
+          <dt>{{ 'box.pending.other' | transloco }}</dt>
+          <dd class="pending__other" [class.pending--warn]="s.other">{{ s.other }}</dd>
+          <dt>{{ 'box.pending.reboot' | transloco }}</dt>
+          <dd class="pending__reboot" [class.pending--warn]="s.reboot">
+            {{ (s.reboot ? 'box.pending.yes' : 'box.pending.no') | transloco }}
+            @if (s.rebootPkgs) {
+              <span class="muted">{{ 'box.pending.reboot_pkgs' | transloco: { n: s.rebootPkgs } }}</span>
+            }
+          </dd>
+          <dt>{{ 'box.pending.kernel' | transloco }}</dt>
+          <dd class="pending__kernel" [class.pending--warn]="s.kernel === 'pending'">
+            {{ 'box.pending.kernel_' + (s.kernel ?? 'unknown') | transloco }}
+          </dd>
+          <dt>{{ 'box.pending.restart' | transloco }}</dt>
+          <dd class="pending__restart" [class.pending--warn]="s.restart">
+            @if (s.kernel === null) {
+              {{ 'box.pending.restart_unknown' | transloco }}
+            } @else {
+              {{ s.restart }}
+              @if (s.manual.length) {
+                <span class="pending__manual">{{ 'box.pending.manual' | transloco: { services: s.manual.join(', ') } }}</span>
+              }
+            }
+          </dd>
+        </dl>
+      </p-panel>
+    }
+
     @if (d.reboot_required) {
       <p-message severity="warn" styleClass="box__block box__reboot">
         <strong>{{ 'box.reboot.title' | transloco }}</strong>
@@ -64,7 +101,17 @@
         @if (nr.services.length) {
           <ul class="units">
             @for (s of nr.services; track s) {
-              <li class="unit-restart">{{ s }}</li>
+              <li class="unit-restart">
+                <span class="unit-name">{{ s }}</span>
+                @if (isManual(s)) {
+                  <p-tag
+                    class="unit-manual"
+                    severity="warn"
+                    [value]="'box.restart.manual' | transloco"
+                    [title]="'box.restart.manual_hint' | transloco"
+                  />
+                }
+              </li>
             }
           </ul>
         } @else {
@@ -163,3 +210,5 @@
     }
   </div>
 }
+
+<app-fabric-agent-panel />

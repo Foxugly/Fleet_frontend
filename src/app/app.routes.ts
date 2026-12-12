@@ -25,6 +25,11 @@ export const routes: Routes = [
         data: { titleKey: 'site.title', titleParam: 'slug' },
       },
       { path: 'box', loadComponent: () => import('./features/box/box.component').then((m) => m.BoxComponent), data: { titleKey: 'box.title' } },
+      {
+        path: 'deadlines',
+        loadComponent: () => import('./features/deadlines/deadlines.component').then((m) => m.DeadlinesComponent),
+        data: { titleKey: 'deadlines.title' },
+      },
       // Inventory (menu « Inventaire »): the overview already has an « Apps » tab.
       {
         path: 'apps',

@@ -118,3 +118,38 @@
 :host ::ng-deep .box__apt .p-panel-content-wrapper {
   min-width: 0;
 }
+
+.pending {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0;
+
+  dt {
+    color: var(--text-muted, var(--p-text-muted-color));
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.pending--bad {
+  color: var(--p-red-500, #ef4444);
+}
+
+.pending--warn {
+  color: var(--p-orange-500, #f97316);
+}
+
+.pending__manual {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+}
+
+:host ::ng-deep .unit-manual .p-tag {
+  margin-left: 0.5rem;
+  white-space: nowrap;
+}

@@ -220,7 +220,7 @@ describe('BoxComponent', () => {
 
     it('lists the services still running replaced libraries, with the check age', async () => {
       const { el } = await loaded(box(data(nr(['nginx.service', 'postgresql@16-main.service']))));
-      const items = Array.from(el.querySelectorAll('.box__restart .unit-restart'));
+      const items = Array.from(el.querySelectorAll('.box__restart .unit-restart .unit-name'));
       expect(items.map((i) => i.textContent!.trim())).toEqual(['nginx.service', 'postgresql@16-main.service']);
       expect(el.querySelector('.box__restart')!.textContent).toContain('il y a 20 min');
       expect(el.querySelector('.restart-kernel')).toBeNull();
@@ -236,6 +236,68 @@ describe('BoxComponent', () => {
     it('says the list is not collected when the root timer is missing', async () => {
       const { el } = await loaded(box(data()));
       expect(el.querySelector('.box__restart')!.textContent).toContain('fleet-needrestart');
+    });
+  });
+
+  it('tags Redis and PostgreSQL as never restarted automatically (OPERATIONS §3.29)', async () => {
+    const { el } = await loaded(
+      box(
+        data({
+          needrestart: {
+            services: ['nginx.service', 'redis-server.service', 'postgresql@16-main.service'],
+            kernel: 'current',
+            checked_at: '2026-11-21T11:40:00Z',
+          },
+        }),
+      ),
+    );
+    const items = Array.from(el.querySelectorAll('.box__restart .unit-restart'));
+    expect(items.map((i) => i.querySelector('.unit-manual') !== null)).toEqual([false, true, true]);
+    expect(items[1].textContent).toContain('jamais redémarré automatiquement');
+  });
+
+  describe('pending updates card', () => {
+    const pending = (el: HTMLElement) => el.querySelector('.box__pending')!;
+
+    it('sums up security and other updates, reboot, kernel and restarts', async () => {
+      const { el } = await loaded(
+        box(
+          data({
+            reboot_required: true,
+            reboot_pkgs: ['linux-image-6.8'],
+            needrestart: {
+              services: ['nginx.service', 'redis-server.service'],
+              kernel: 'pending',
+              checked_at: '2026-11-21T11:40:00Z',
+            },
+          }),
+        ),
+      );
+      const card = pending(el);
+      expect(card.textContent).toContain('Mises à jour en attente');
+      expect(card.querySelector('.pending__security')!.textContent!.trim()).toBe('1');
+      expect(card.querySelector('.pending__other')!.textContent!.trim()).toBe('2');
+      expect(card.querySelector('.pending__reboot')!.textContent).toContain('Oui');
+      expect(card.querySelector('.pending__reboot')!.textContent).toContain('1 paquet(s)');
+      expect(card.querySelector('.pending__kernel')!.textContent).toContain('attend un redémarrage');
+      expect(card.querySelector('.pending__restart')!.textContent).toContain('2');
+      expect(card.querySelector('.pending__manual')!.textContent).toContain('redis-server.service');
+      expect(card.querySelector('.pending__manual')!.textContent).toContain('§3.29');
+    });
+
+    it('says nothing is pending on a clean box', async () => {
+      const { el } = await loaded(
+        box(data({ apt: [], needrestart: { services: [], kernel: 'current', checked_at: '2026-11-21T11:40:00Z' } })),
+      );
+      expect(pending(el).textContent).toContain('Rien en attente');
+      expect(pending(el).querySelector('.pending__manual')).toBeNull();
+      expect(pending(el).querySelector('.pending__reboot')!.textContent).toContain('Non');
+    });
+
+    it('says restarts are unknown without the needrestart timer', async () => {
+      const { el } = await loaded(box(data()));
+      expect(pending(el).querySelector('.pending__restart')!.textContent).toContain('fleet-needrestart');
+      expect(pending(el).querySelector('.pending__kernel')!.textContent).toContain('Inconnu');
     });
   });
 

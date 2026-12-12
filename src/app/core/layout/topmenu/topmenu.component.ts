@@ -45,7 +45,7 @@ export class TopmenuComponent {
   /** Brand target: login for guests, the app for the authenticated shell. */
   readonly brandLink = computed(() => (this.mode() === 'public' ? '/login' : '/'));
 
-  /** No public nav (Fleet has no public pages); authenticated nav = overview + box + inventory. */
+  /** No public nav (Fleet has no public pages); authenticated nav = overview + box + inventory + deadlines. */
   readonly links = computed<NavLink[]>(() =>
     this.mode() === 'public'
       ? []
@@ -53,6 +53,7 @@ export class TopmenuComponent {
           { label: 'chrome.nav.overview', icon: 'pi pi-th-large', link: '/', exact: true },
           { label: 'chrome.nav.box', icon: 'pi pi-server', link: '/box' },
           { label: 'chrome.nav.inventory', icon: 'pi pi-list', link: '/apps' },
+          { label: 'chrome.nav.deadlines', icon: 'pi pi-calendar-clock', link: '/deadlines' },
         ],
   );
 

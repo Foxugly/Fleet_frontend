@@ -140,3 +140,23 @@ export interface BoxData {
   /** Null (or absent, older snapshots): the timer is not installed on the box. */
   needrestart?: NeedRestart | null;
 }
+
+/** One agent as Fleet's `agent` collector stores it (Fabric presence + GitHub comparison). */
+export interface FabricAgentEntry {
+  name: string;
+  status: string;
+  online: boolean;
+  /** `<package version>+g<commit>` as the agent announced it. */
+  version: string;
+  commit: string | null;
+  /** True: runs main's code; false: outdated; null: cannot tell (see `reason`). */
+  up_to_date: boolean | null;
+  reason: '' | 'version' | 'behind' | 'unparsable' | 'no_commit' | 'unknown_commit';
+  last_connected_at: string | null;
+  last_activity_at: string | null;
+}
+
+export interface FabricAgentData {
+  expected: { repo: string; branch: string; version: string; commits: Record<string, string> };
+  agents: FabricAgentEntry[];
+}

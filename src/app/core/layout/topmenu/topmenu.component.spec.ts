@@ -30,4 +30,11 @@ describe('TopmenuComponent', () => {
     expect(link).not.toBeNull();
     expect(link!.textContent).toContain('Inventaire');
   });
+
+  it('authenticated nav links the deadlines (« Échéances » → /deadlines)', async () => {
+    const el = await render('authenticated');
+    const link = el.querySelector<HTMLAnchorElement>('.topbar__nav a[href="/deadlines"]');
+    expect(link).not.toBeNull();
+    expect(link!.textContent).toContain('Échéances');
+  });
 });

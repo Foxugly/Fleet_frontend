@@ -192,3 +192,13 @@
   font-size: 0.8em;
   font-weight: 600;
 }
+
+:host ::ng-deep .overview__deadlines-msg {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.overview__deadlines-link {
+  margin-left: 0.5rem;
+  font-weight: 600;
+}
