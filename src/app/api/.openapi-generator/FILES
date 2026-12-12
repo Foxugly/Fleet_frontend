@@ -30,13 +30,19 @@ model/app-choices.ts
 model/app-create.ts
 model/app-out.ts
 model/app-update.ts
+model/backup-state-enum.ts
+model/backups.ts
 model/blocker-kind-enum.ts
 model/box.ts
 model/cell.ts
+model/db-dump-reason-enum.ts
+model/db-dumps.ts
 model/deadline-state-enum.ts
 model/deadline-write.ts
 model/deadline.ts
+model/disk-snapshots.ts
 model/fabric-agent.ts
+model/latest-snapshot.ts
 model/login-response.ts
 model/login.ts
 model/me-response.ts
@@ -45,6 +51,7 @@ model/mfa-setup-response.ts
 model/mfa-token.ts
 model/model-error.ts
 model/models.ts
+model/overview-backups.ts
 model/overview-box.ts
 model/overview-deadlines.ts
 model/overview-site.ts
@@ -56,6 +63,7 @@ model/refresh-request.ts
 model/site-cells.ts
 model/site-detail.ts
 model/site-sources.ts
+model/snapshot-reason-enum.ts
 model/source-detail.ts
 model/state-enum.ts
 model/subject.ts

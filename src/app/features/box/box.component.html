@@ -71,6 +71,8 @@
       </p-panel>
     }
 
+    <app-backups-panel class="box__block box__backups" [backups]="b.backups" />
+
     @if (d.reboot_required) {
       <p-message severity="warn" styleClass="box__block box__reboot">
         <strong>{{ 'box.reboot.title' | transloco }}</strong>
@@ -202,6 +204,7 @@
     </p-panel>
   } @else {
     <p class="muted">{{ 'fleet.age.never' | transloco }}</p>
+    <app-backups-panel class="box__block box__backups" [backups]="b.backups" />
   }
 } @else if (loading()) {
   <div aria-busy="true">

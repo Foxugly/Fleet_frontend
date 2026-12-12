@@ -28,6 +28,7 @@ import { BoxData } from '../../shared/fleet/source-data';
 import { StateDotComponent } from '../../shared/fleet/state-dot/state-dot.component';
 import { isManualRestart, pendingSummary } from './box-pending';
 import { buildBoxPrompt, isBoxPromptSafe } from './box-prompt';
+import { BackupsPanelComponent } from './backups-panel.component';
 import { FabricAgentPanelComponent } from './fabric-agent-panel.component';
 
 export const DISK_CRITICAL_PCT = 90;
@@ -47,6 +48,7 @@ export const DISK_CRITICAL_PCT = 90;
     RefreshButtonComponent,
     AgePipe,
     FabricAgentPanelComponent,
+    BackupsPanelComponent,
   ],
   templateUrl: './box.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

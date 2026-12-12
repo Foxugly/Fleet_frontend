@@ -130,6 +130,11 @@
       "past": "{{n}} échéance(s) dépassée(s).",
       "soon": "{{n}} échéance(s) dans moins de 60 jours.",
       "link": "Voir les échéances"
+    },
+    "backups": {
+      "bad": "Sauvegardes en échec.",
+      "warn": "Sauvegardes à vérifier (état inconnu ou vérification en retard).",
+      "link": "Voir la box"
     }
   },
   "site": {
@@ -275,6 +280,43 @@
       "restart": "Services à redémarrer",
       "restart_unknown": "Inconnu (timer fleet-needrestart absent)",
       "manual": "Jamais redémarrés automatiquement (OPERATIONS §3.29) : {{services}}"
+    },
+    "backups": {
+      "title": "Sauvegardes",
+      "state": {
+        "ok": "OK",
+        "warn": "À vérifier",
+        "bad": "En échec"
+      },
+      "db": {
+        "title": "Dumps des bases (S3, chaque dimanche)",
+        "last_run": "Dernier passage",
+        "result": "Résultat",
+        "reason": {
+          "ok": "Dernier dump réussi.",
+          "unknown": "Inconnu : aucun résultat écrit sur la box pour l'instant.",
+          "failed": "Le dernier dump a échoué ({{result}}).",
+          "old": "Aucun dump depuis plus de 8 jours."
+        }
+      },
+      "snapshots": {
+        "title": "Snapshots du disque (DLM)",
+        "policy": "Politique",
+        "latest": "Dernier snapshot",
+        "count": "Nombre de snapshots",
+        "checked": "Vérifié",
+        "none": "Aucun",
+        "reason": {
+          "ok": "Politique active, dernier snapshot récent.",
+          "unknown": "Inconnu : aucune vérification écrite sur la box pour l'instant.",
+          "error": "Vérification impossible : {{error}}",
+          "policy": "Politique en erreur ({{policy}}).",
+          "no_snapshot": "Aucun snapshot automatique.",
+          "snapshot_error": "Le dernier snapshot a échoué.",
+          "old": "Aucun snapshot depuis plus de 8 jours.",
+          "stalled": "Pas de nouvelles depuis 2 jours."
+        }
+      }
     }
   },
   "fleet": {

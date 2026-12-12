@@ -9,6 +9,7 @@ import { LastVisitService } from '../../core/last-visit/last-visit.service';
 import { Clock } from '../../shared/fleet/clock';
 import { BoxData } from '../../shared/fleet/source-data';
 import { authTestProviders } from '../auth/auth-test-setup.testing';
+import { okBackups } from './backups-test-data.testing';
 import { BoxComponent } from './box.component';
 
 const NOW = new Date('2026-11-21T12:00:00Z');
@@ -42,6 +43,7 @@ const box = (d: BoxData | null, extra: Partial<Box> = {}): Box => ({
     reason: null,
     notes: [],
   },
+  backups: okBackups(),
   data: d,
   collected_at: d ? '2026-11-21T11:50:00Z' : null,
   ok: d ? true : null,
@@ -181,6 +183,20 @@ describe('BoxComponent', () => {
     expect(el.querySelector('p-message')!.textContent).toContain('ssh timeout');
     expect(el.textContent).toContain('dernière collecte réussie');
     expect(el.textContent).toContain('openssl');
+  });
+
+  it('shows the « Sauvegardes » card right after « Mises à jour en attente »', async () => {
+    const { el } = await loaded(box(data()));
+    const pending = el.querySelector('.box__pending')!;
+    const card = pending.nextElementSibling!;
+    expect(card.tagName.toLowerCase()).toBe('app-backups-panel');
+    expect(card.classList).toContain('box__block');
+    expect(card.textContent).toContain('Sauvegardes');
+  });
+
+  it('keeps the « Sauvegardes » card when the box was never collected', async () => {
+    const { el } = await loaded(box(null));
+    expect(el.querySelector('app-backups-panel')!.textContent).toContain('Dumps des bases');
   });
 
   it('never collected says so instead of rendering blocks', async () => {
