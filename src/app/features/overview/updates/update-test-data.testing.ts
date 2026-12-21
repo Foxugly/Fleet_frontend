@@ -5,6 +5,7 @@ export function group(over: Partial<UpdateGroup> = {}): UpdateGroup {
   const g: UpdateGroup = {
     ecosystem: 'python',
     package: 'django',
+    packages: ['django'],
     latest: '6.1.2',
     kind: 'minor',
     members: [
@@ -18,6 +19,8 @@ export function group(over: Partial<UpdateGroup> = {}): UpdateGroup {
     blocked: null,
     ...over,
   };
-  // Like the API: the branch follows the package and target unless a test overrides it.
+  // Like the API: a plain group moves its own package, the branch follows the package and
+  // target, unless a test overrides them.
+  if (!('packages' in over)) g.packages = [g.package];
   return 'branch' in over ? g : { ...g, branch: `deps/${g.package}-${g.latest ?? 'security'}` };
 }

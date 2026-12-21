@@ -2,6 +2,8 @@
 README.md
 api.base.service.ts
 api.module.ts
+api/agent.service.ts
+api/agent.serviceInterface.ts
 api/api.ts
 api/apps.service.ts
 api/apps.serviceInterface.ts
@@ -25,6 +27,7 @@ configuration.ts
 encoder.ts
 git_push.sh
 index.ts
+model/agent-snapshot.ts
 model/app-change.ts
 model/app-choices.ts
 model/app-create.ts

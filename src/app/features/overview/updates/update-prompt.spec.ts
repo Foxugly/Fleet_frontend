@@ -125,6 +125,26 @@ describe('update-prompt', () => {
       expect(p).toContain('`Foxugly/Fabric` (`package-lock.json`, `agent/package-lock.json`), `Foxugly/Poker_frontend` (`package-lock.json`)');
     });
 
+    it('a family: every package together in one PR, under the family branch', () => {
+      const angular = group({
+        ecosystem: 'npm',
+        package: 'angular',
+        packages: ['@angular/common', '@angular/core', '@angular/forms'],
+        latest: '22.3.4',
+        kind: 'patch',
+        members: [{ site: 'fleet', repo: 'Foxugly/Fleet_frontend', lock: 'Foxugly/Fleet_frontend:package-lock.json', current: '22.3.3' }],
+      });
+      const prompt = buildPrompt(angular, t)!;
+      expect(prompt).toContain(
+        'Mets à jour ensemble `@angular/common`, `@angular/core`, `@angular/forms` vers `22.3.4` (npm) dans ces dépôts Foxugly : ' +
+          '`Foxugly/Fleet_frontend` (`package-lock.json`). Ces paquets exigent la même version exacte',
+      );
+      expect(prompt).toContain('crée la branche `deps/angular-22.3.4`');
+      expect(prompt).toContain('`[fleet] angular 22.3.4 bloqué`');
+      expect(prompt).toContain('`Fleet-Update: angular 22.3.4`');
+      expect(prompt).not.toContain('Mets à jour `angular`');
+    });
+
     it('retry: starts with the newer blocker and the previous issues', () => {
       const p = buildPrompt(
         group({
@@ -173,6 +193,8 @@ describe('update-prompt', () => {
         ['a package with a newline', { package: 'django' + NL + 'rm -rf /', branch: 'deps/django' + NL + 'rm -rf /-6.1.2' }],
         ['a version with a space', { latest: '6.1.2 now', branch: 'deps/django-6.1.2 now' }],
         ['an unknown ecosystem', { ecosystem: 'cargo' }],
+        ['a family package with a backtick', { packages: ['django', 'dj`ango'] }],
+        ['no package to move', { packages: [] }],
         ['a branch that is not the recomputed one', { branch: 'main' }],
         ['a branch with a suffix', { branch: 'deps/django-6.1.2; echo' }],
         ['a lock with ..', { members: [{ site: 'a', repo: 'Foxugly/a', lock: 'Foxugly/a:../../etc/passwd', current: '1' }] }],

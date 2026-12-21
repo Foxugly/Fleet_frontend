@@ -17,6 +17,7 @@ import { UpdateSecurity } from './update-security';
 export interface UpdateGroup { 
     ecosystem: string | null;
     'package': string;
+    packages: Array<string>;
     latest: string | null;
     kind: string | null;
     members: Array<UpdateMember>;
