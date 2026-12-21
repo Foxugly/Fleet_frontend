@@ -428,6 +428,7 @@
     "manual_aria": "Prompt pour {{package}}, à copier manuellement",
     "prompt": {
       "intro": "Mets à jour `{{package}}` vers `{{latest}}` ({{ecosystem}}) dans ces dépôts Foxugly : {{targets}}.",
+      "intro_family": "Mets à jour ensemble {{packages}} vers `{{latest}}` ({{ecosystem}}) dans ces dépôts Foxugly : {{targets}}. Ces paquets exigent la même version exacte les uns des autres : monte-les tous dans la même PR, jamais un seul.",
       "intro_security": "Corrige l'alerte Dependabot `{{package}}` (sévérité {{severity}}) dans ces dépôts Foxugly : {{targets}}.",
       "severity_unknown": "inconnue",
       "steps": "Pour chaque dépôt : lis son CLAUDE.md, crée la branche `{{branch}}`, mets à jour la dépendance et régénère le verrou avec la commande documentée, lance les tests et le lint, pousse et ouvre une PR. Quand sa CI est verte (aucun job sauté par erreur), fusionne-la sans demander ; le déploiement suit automatiquement. Termine par la liste des PR, l'état de leur CI et ce qui a été fusionné.",
@@ -437,7 +438,7 @@
       "failure": "Si la mise à jour est impossible dans un dépôt : n'ouvre pas de PR (ferme-la si sa CI reste rouge malgré tes corrections) et ouvre une issue titrée `[fleet] {{package}} {{latest}} bloqué` dont le corps contient la ligne `Fleet-Update: {{package}} {{latest}}`, une ligne `Fleet-Blocked-By: <paquet> <version>` par paquet bloquant, puis la raison en clair. Quand une mise à jour passe, ajoute `Fixes #<numéro>` à la PR si une issue `[fleet]` existait.",
       "retry": "Nouvelle tentative : {{blocker}} {{newer}} est disponible. Les issues {{issues}} décrivent l'échec précédent.",
       "retry_auto": "Nouvelle tentative : {{blocker}} {{newer}} est disponible et accepte {{package}} {{latest}} ; mettez d'abord {{blocker}} à jour si ce n'est pas déjà fait.",
-      "bulk_intro": "Fais ces {{n}} mises à jour de dépendances de la flotte Foxugly, une par une, dans l'ordre (sécurité d'abord). Chaque point est autonome : sa branche, une PR par dépôt, jamais plusieurs paquets dans la même PR.",
+      "bulk_intro": "Fais ces {{n}} mises à jour de dépendances de la flotte Foxugly, une par une, dans l'ordre (sécurité d'abord). Chaque point est autonome : sa branche, une PR par dépôt, jamais plusieurs paquets dans la même PR sauf ceux qu'un point regroupe.",
       "bulk_outro": "À la fin, donne la liste de toutes les PR ouvertes avec l'état de leur CI, puis celle des issues [fleet] ouvertes."
     },
     "none": "Aucune mise à jour ne concerne plusieurs apps pour l'instant.",

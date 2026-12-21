@@ -1,3 +1,6 @@
+export * from './agent.service';
+import { AgentService } from './agent.service';
+export * from './agent.serviceInterface';
 export * from './apps.service';
 import { AppsService } from './apps.service';
 export * from './apps.serviceInterface';
@@ -25,4 +28,4 @@ export * from './sites.serviceInterface';
 export * from './updates.service';
 import { UpdatesService } from './updates.service';
 export * from './updates.serviceInterface';
-export const APIS = [AppsService, AuthService, BoxService, DeadlinesService, FabricAgentService, OverviewService, RefreshService, SitesService, UpdatesService];
+export const APIS = [AgentService, AppsService, AuthService, BoxService, DeadlinesService, FabricAgentService, OverviewService, RefreshService, SitesService, UpdatesService];

@@ -428,6 +428,7 @@
     "manual_aria": "Prompt for {{package}}, to copy by hand",
     "prompt": {
       "intro": "Update `{{package}}` to `{{latest}}` ({{ecosystem}}) in these Foxugly repositories: {{targets}}.",
+      "intro_family": "Update together {{packages}} to `{{latest}}` ({{ecosystem}}) in these Foxugly repositories: {{targets}}. These packages pin each other's exact version: move them all in the same PR, never one alone.",
       "intro_security": "Fix the Dependabot alert `{{package}}` (severity {{severity}}) in these Foxugly repositories: {{targets}}.",
       "severity_unknown": "unknown",
       "steps": "For each repository: read its CLAUDE.md, create the branch `{{branch}}`, update the dependency and regenerate the lock file with the documented command, run the tests and the linter, push and open a PR. Once its CI is green (no job skipped by mistake), merge it without asking; deployment follows automatically. Finish with the list of PRs, the state of their CI and what was merged.",
@@ -437,7 +438,7 @@
       "failure": "If the update is impossible in a repository: do not open a PR (close it if its CI stays red despite your fixes) and open an issue titled `[fleet] {{package}} {{latest}} blocked` whose body contains the line `Fleet-Update: {{package}} {{latest}}`, one line `Fleet-Blocked-By: <package> <version>` per blocking package, then the reason in plain words. When an update goes through, add `Fixes #<number>` to the PR if a `[fleet]` issue existed.",
       "retry": "New attempt: {{blocker}} {{newer}} is available. The issues {{issues}} describe the previous failure.",
       "retry_auto": "New attempt: {{blocker}} {{newer}} is available and accepts {{package}} {{latest}}; update {{blocker}} first if it is not already done.",
-      "bulk_intro": "Make these {{n}} dependency updates across the Foxugly fleet, one at a time, in this order (security first). Each item stands alone: its own branch, one PR per repository, never several packages in the same PR.",
+      "bulk_intro": "Make these {{n}} dependency updates across the Foxugly fleet, one at a time, in this order (security first). Each item stands alone: its own branch, one PR per repository, never several packages in the same PR unless the item lists them together.",
       "bulk_outro": "At the end, list every PR you opened with its CI state, then the [fleet] issues you opened."
     },
     "none": "No update concerns several apps for now.",

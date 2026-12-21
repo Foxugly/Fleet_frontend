@@ -43,6 +43,8 @@ export function isPromptSafe(g: UpdateGroup): boolean {
   const version = (v: string | null) => v === null || VERSION_RE.test(v);
   return (
     PACKAGE_RE.test(g.package) &&
+    g.packages.length > 0 &&
+    g.packages.every((p) => PACKAGE_RE.test(p)) &&
     version(g.latest) &&
     ECOSYSTEMS.includes(g.ecosystem) &&
     // The branch is recomputed, never trusted as is.
@@ -61,6 +63,12 @@ export function isPromptSafe(g: UpdateGroup): boolean {
         )))
   );
 }
+
+/**
+ * A family's packages (Angular framework, boto3/botocore): they pin each other's exact version,
+ * so the server folds them into one group named after the family, moved in one PR per repo.
+ */
+export const isFamily = (g: UpdateGroup) => g.packages.length !== 1 || g.packages[0] !== g.package;
 
 /** `Foxugly/x` (`requirements.txt`, `frontend/package-lock.json`), … — one entry per repo, locks joined. */
 function targetsOf(g: UpdateGroup): string {
@@ -107,6 +115,9 @@ export function buildPrompt(g: UpdateGroup, t: Translate): string | null {
     const max = g.security?.max_severity;
     const severity = max ? t(`updates.severity.${max}`) : t('updates.prompt.severity_unknown');
     parts.push(t('updates.prompt.intro_security', { package: pkg, severity, targets }));
+  } else if (isFamily(g)) {
+    const packages = g.packages.map((p) => `\`${p}\``).join(', ');
+    parts.push(t('updates.prompt.intro_family', { packages, latest: g.latest, ecosystem: g.ecosystem ?? '', targets }));
   } else {
     parts.push(t('updates.prompt.intro', { package: pkg, latest: g.latest, ecosystem: g.ecosystem ?? '', targets }));
   }
