@@ -129,7 +129,8 @@ export function buildPrompt(g: UpdateGroup, t: Translate): string | null {
 
   if (g.kind === 'major') {
     parts.push(t('updates.prompt.major'));
-    if (pkg.startsWith('@angular/')) parts.push(t('updates.prompt.angular'));
+    // A family group is named after the family (« angular »): look at what it actually moves.
+    if (g.packages.some((p) => p.startsWith('@angular/'))) parts.push(t('updates.prompt.angular'));
   }
   // Issue convention read back by the API: the version is the word "security" for alert-only groups.
   parts.push(t('updates.prompt.failure', { package: pkg, latest: g.latest ?? 'security' }));
