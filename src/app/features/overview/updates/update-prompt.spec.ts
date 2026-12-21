@@ -85,6 +85,15 @@ describe('update-prompt', () => {
       expect(p).toContain('Politique de flotte : les majeures Angular se font ensemble, sur décision de Renaud.');
     });
 
+    it('an Angular family major keeps the fleet-policy sentence', () => {
+      const p = buildPrompt(
+        group({ kind: 'major', package: 'angular', packages: ['@angular/common', '@angular/core'], ecosystem: 'npm', latest: '23.0.0' }),
+        t,
+      );
+      expect(p).toContain('Montée majeure');
+      expect(p).toContain('Politique de flotte : les majeures Angular se font ensemble, sur décision de Renaud.');
+    });
+
     it('an alert-only group starts with « Corrige l\'alerte Dependabot » and uses the security branch', () => {
       const p = buildPrompt(
         group({
